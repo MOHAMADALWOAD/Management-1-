@@ -3,12 +3,12 @@
 <header><b>نظام إدارة المبيعات</b><span><button class="alt" id="settingsBtn" hidden>الإعدادات</button> <button class="alt" id="plansBtn" hidden>الاشتراكات</button> <button class="alt" id="out" hidden>خروج</button></span></header>
 <main>
 <section id="auth" class="box auth-card"><h2>حسابك</h2><input id="name" placeholder="اسم المتجر (للحساب الجديد)"><input id="email" type="email" placeholder="البريد الإلكتروني"><input id="pass" type="password" placeholder="كلمة المرور (6 أحرف على الأقل)"><button id="in">دخول</button> <button class="alt" id="up">فتح حساب جديد</button><p>كل حساب جديد يحصل على تجربة مجانية لمدة 7 أيام.</p></section>
-<section id="pay" class="box subscription-card" hidden><h2>الاشتراك وتفعيل الحساب</h2><p id="trialMsg"></p><div id="plans"></div><p>الدفع عبر بنكك:</p><p>حوّل المبلغ إلى <b id="acc"></b></p><button id="bankak" type="button">فتح بنكك لإتمام التحويل</button><input id="ref" inputmode="numeric" placeholder="رقم العملية من إشعار بنكك"><button id="send">إرسال إثبات الدفع للمراجعة</button><p id="state" aria-live="polite"></p><p class="muted-note">لا ترسل كلمة المرور أو بيانات الدخول إلى أي شخص. رقم العملية فقط يكفي للمراجعة.</p></section>
+<section id="pay" class="box subscription-card" hidden><button type="button" class="alt" id="payBack" hidden>← رجوع إلى لوحة التحكم</button><h2>الاشتراك وتفعيل الحساب</h2><p id="trialMsg"></p><div id="plans"></div><p>الدفع عبر بنكك:</p><p>حوّل المبلغ إلى <b id="acc"></b></p><button id="bankak" type="button">فتح بنكك لإتمام التحويل</button><input id="ref" inputmode="numeric" placeholder="رقم العملية من إشعار بنكك"><button id="send">إرسال إثبات الدفع للمراجعة</button><p id="state" aria-live="polite"></p><p class="muted-note">لا ترسل كلمة المرور أو بيانات الدخول إلى أي شخص. رقم العملية فقط يكفي للمراجعة.</p></section>
 <section id="app" class="dashboard" hidden><div class="dashboard-heading"><div><span class="eyebrow">مساحة العمل</span><h2>لوحة التحكم</h2><p>نظرة سريعة على أداء متجرك ومخزونك.</p></div><span class="live-badge">● النظام يعمل</span></div><div class="stats" id="stats"></div>
-<div class="box"><h3>تصوير فاتورة المبيعات (قراءة تلقائية)</h3><p>صوّر الفاتورة أو اختر صورة واضحة. راجع الأصناف والكميات المستخرجة قبل اعتماد الخصم.</p><input id="receipt" type="file" accept="image/*" capture="environment"><button id="scan">قراءة الفاتورة</button><p id="ocrStatus" aria-live="polite"></p><div id="ocrReview"></div></div>
-<div class="box"><h3>تسجيل بيع يدوي</h3><select id="sp"></select><input id="sq" type="number" min="1" step="1" placeholder="الكمية"><button id="sell">تسجيل البيع</button></div>
-<div class="box"><h3>إضافة منتج</h3><input id="pn" placeholder="اسم المنتج"><input id="pc" type="number" min="0" step="0.01" placeholder="سعر الشراء"><input id="pp" type="number" min="0" step="0.01" placeholder="سعر البيع"><input id="pq" type="number" min="0" step="1" placeholder="الكمية بالمخزن"><input id="pl" type="number" min="0" step="1" placeholder="حد التنبيه (مثلاً 5)"><button id="add">إضافة المنتج</button></div>
-<div class="box"><h3>تنبيهات المخزون</h3><div id="alerts"></div></div><div class="box"><h3>المخزون</h3><div id="list"></div></div><div class="box"><h3>الأكثر مبيعاً</h3><div id="top"></div></div></section>
+<div class="box receipt-box" id="receiptBox"><h3>تصوير فاتورة المبيعات (قراءة تلقائية)</h3><p>صوّر الفاتورة أو اختر صورة واضحة. راجع الأصناف والكميات المستخرجة قبل اعتماد الخصم.</p><div class="receipt-actions"><input id="receipt" type="file" accept="image/*" capture="environment"><button id="scan">▣ قراءة الفاتورة</button></div><p id="ocrStatus" aria-live="polite"></p><div id="ocrReview"></div></div>
+<div class="box manual-box" id="manualBox"><h3>تسجيل بيع يدوي</h3><div class="manual-fields"><label>المنتج<select id="sp"></select></label><label>الكمية<input id="sq" type="number" min="1" step="1" placeholder="1"></label><button id="sell">🛒 تسجيل البيع</button></div></div>
+<div class="box add-box" id="addBox"><h3>إضافة منتج</h3><div class="product-fields"><input id="pn" placeholder="اسم المنتج"><input id="pc" type="number" min="0" step="0.01" placeholder="سعر الشراء"><input id="pp" type="number" min="0" step="0.01" placeholder="سعر البيع"><input id="pq" type="number" min="0" step="1" placeholder="الكمية بالمخزن"><input id="pl" type="number" min="0" step="1" placeholder="حد التنبيه (مثلاً 5)"></div><button id="add">＋ إضافة المنتج</button></div>
+<div class="box alerts-box" id="alertsBox"><h3>تنبيهات المخزون</h3><div id="alerts"></div></div><div class="box inventory-box" id="inventoryBox"><h3>المخزون</h3><div id="list"></div></div><div class="box top-box" id="topBox"><h3>الأكثر مبيعاً</h3><div id="top"></div></div></section>
 <section id="settings" class="box settings-card" hidden>
 <h2>الإعدادات</h2>
 <div class="box">
@@ -36,7 +36,7 @@
 <button class="alt back">رجوع</button>
 </section>
 </main><div id="toast" hidden></div>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script><script src="common.js?v=3"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script><script src="common.js?v=4"></script>
 <script>
 $("out").onclick=()=>auth.signOut();let me,ref,prods=[],sales=[],account="",subs=[],settings={},trialTimer,hasAccess=false;
 const MAX_TIMEOUT = 2147483647; // الحد الأقصى الآمن لمؤقتات المتصفح
@@ -62,7 +62,9 @@ function scheduleAccessExpiry(endAt) {
     hasAccess = false;
     $("settingsBtn").hidden = true;
     $("plansBtn").hidden = false;
+    $("payBack").hidden = true;
     show("pay");
+    $("payBack").hidden = true;
     $("trialMsg").textContent = "انتهت مدة التفعيل. اختر خطة للاشتراك أو التجديد.";
     ref.get().then(snapshot => applyAccountState(snapshot.data() || {})).catch(fail);
   };
@@ -80,12 +82,15 @@ function applyAccountState(x) {
   const paid = x.status === "active" && x.free !== true && subscriptionEnd > now;
   hasAccess = trial || paid;
   $("settingsBtn").hidden = !hasAccess;
-  $("plansBtn").hidden = hasAccess;
+  // يظل زر الاشتراكات متاحاً للمستخدم المسجل حتى أثناء سريان اشتراكه.
+  $("plansBtn").hidden = false;
+  $("payBack").hidden = true;
 
   if (x.status === "blocked") {
     hasAccess = false;
     $("settingsBtn").hidden = true;
     $("plansBtn").hidden = false;
+    $("payBack").hidden = true;
     show("pay");
     $("trialMsg").textContent = "الحساب موقوف، تواصل مع الإدارة.";
     return;
@@ -104,6 +109,7 @@ function applyAccountState(x) {
   }
 
   show("pay");
+  $("payBack").hidden = true;
   if (x.status === "pending") {
     $("trialMsg").textContent = "طلب اشتراكك قيد المراجعة من الإدارة. ستتمكن من الدخول بعد الموافقة.";
   } else if (x.trialEndsAt) {
@@ -293,5 +299,5 @@ $("changeEmail").onclick = async () => {
   }
 };
 
-$("settingsBtn").onclick=()=>show("settings");$("plansBtn").onclick=()=>{show("pay");renderPlans()};document.querySelectorAll(".back").forEach(b=>b.onclick=()=>show(hasAccess?"app":"pay"));$("saveSettings").onclick=()=>{const n=+$("defaultLow").value;if(n<0||!Number.isInteger(n))return toast("أدخل رقماً صحيحاً");db.doc("users/"+me.uid).update({defaultLow:n}).then(()=>toast("تم الحفظ"),fail)};
+$("settingsBtn").onclick=()=>show("settings");$("plansBtn").onclick=()=>{show("pay");$("payBack").hidden=!hasAccess;renderPlans()};$("payBack").onclick=()=>{if(hasAccess){show("app");}else{$("payBack").hidden=true;}};document.querySelectorAll(".back").forEach(b=>b.onclick=()=>show(hasAccess?"app":"pay"));$("saveSettings").onclick=()=>{const n=+$("defaultLow").value;if(n<0||!Number.isInteger(n))return toast("أدخل رقماً صحيحاً");db.doc("users/"+me.uid).update({defaultLow:n}).then(()=>toast("تم الحفظ"),fail)};
 </script></body></html>
