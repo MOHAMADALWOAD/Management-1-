@@ -1,60 +1,36 @@
 <!doctype html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>إحصائيات السوبر ماركت</title></head><body>
-<header><b>إحصائيات السوبر ماركت</b><button class="alt" id="out" hidden>خروج</button></header>
-<main><section id="auth" class="box"><h2>حسابك</h2><input id="name" placeholder="اسم المتجر (للحساب الجديد)"><input id="email" type="email" placeholder="البريد الإلكتروني"><input id="pass" type="password" placeholder="كلمة المرور (6 أحرف على الأقل)"><button id="in">دخول</button> <button class="alt" id="up">فتح حساب جديد</button></section>
-<section id="pay" class="box" hidden><h2>تفعيل الحساب</h2><p>حوّل <b id="fee"></b> عبر تطبيق بنكك إلى:</p><h3 id="acc"></h3><button class="alt" id="copy">نسخ رقم الحساب</button>
-<input id="ref" inputmode="numeric" placeholder="رقم العملية من إشعار بنكك"><button id="send">إرسال للمراجعة</button><p id="state"></p></section>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>نظام إدارة المبيعات</title></head><body>
+<header><b>نظام إدارة المبيعات</b><span><button class="alt" id="settingsBtn">الإعدادات</button> <button class="alt" id="plansBtn">الاشتراكات</button> <button class="alt" id="out" hidden>خروج</button></span></header>
+<main>
+<section id="auth" class="box"><h2>حسابك</h2><input id="name" placeholder="اسم المتجر (للحساب الجديد)"><input id="email" type="email" placeholder="البريد الإلكتروني"><input id="pass" type="password" placeholder="كلمة المرور (6 أحرف على الأقل)"><button id="in">دخول</button> <button class="alt" id="up">فتح حساب جديد</button><p>كل حساب جديد يحصل على تجربة مجانية لمدة 7 أيام.</p></section>
+<section id="pay" class="box" hidden><h2>الاشتراك وتفعيل الحساب</h2><p id="trialMsg"></p><div id="plans"></div><p>الدفع عبر بنكك:</p><p>حوّل المبلغ إلى <b id="acc"></b></p><button id="bankak" type="button">فتح بنكك لإتمام التحويل</button><input id="ref" inputmode="numeric" placeholder="رقم العملية من إشعار بنكك"><button id="send">إرسال إثبات الدفع للمراجعة</button><p id="state"></p></section>
 <section id="app" hidden><div class="stats" id="stats"></div>
-<div class="box"><h3>تسجيل بيع</h3><select id="sp"></select><input id="sq" type="number" min="1" placeholder="الكمية"><button id="sell">تسجيل البيع</button></div>
-<div class="box"><h3>إضافة منتج</h3><input id="pn" placeholder="اسم المنتج"><input id="pc" type="number" placeholder="سعر الشراء"><input id="pp" type="number" placeholder="سعر البيع"><input id="pq" type="number" placeholder="الكمية بالمخزن"><button id="add">إضافة المنتج</button></div>
-<div class="box"><h3>المخزون</h3><div id="list"></div></div><div class="box"><h3>الأكثر مبيعاً</h3><div id="top"></div></div></section></main><div id="toast" hidden></div>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><script src="common.js"></script>
+<div class="box"><h3>تصوير فاتورة المبيعات (قراءة تلقائية)</h3><p>صوّر الفاتورة أو اختر صورة واضحة. راجع الأصناف والكميات المستخرجة قبل اعتماد الخصم.</p><input id="receipt" type="file" accept="image/*" capture="environment"><button id="scan">قراءة الفاتورة</button><p id="ocrStatus" aria-live="polite"></p><div id="ocrReview"></div></div>
+<div class="box"><h3>تسجيل بيع يدوي</h3><select id="sp"></select><input id="sq" type="number" min="1" step="1" placeholder="الكمية"><button id="sell">تسجيل البيع</button></div>
+<div class="box"><h3>إضافة منتج</h3><input id="pn" placeholder="اسم المنتج"><input id="pc" type="number" min="0" step="0.01" placeholder="سعر الشراء"><input id="pp" type="number" min="0" step="0.01" placeholder="سعر البيع"><input id="pq" type="number" min="0" step="1" placeholder="الكمية بالمخزن"><input id="pl" type="number" min="0" step="1" placeholder="حد التنبيه (مثلاً 5)"><button id="add">إضافة المنتج</button></div>
+<div class="box"><h3>تنبيهات المخزون</h3><div id="alerts"></div></div><div class="box"><h3>المخزون</h3><div id="list"></div></div><div class="box"><h3>الأكثر مبيعاً</h3><div id="top"></div></div></section>
+<section id="settings" class="box" hidden><h2>الإعدادات</h2><p>حد التنبيه الافتراضي للمخزون: <input id="defaultLow" type="number" min="0" step="1" value="5"></p><button id="saveSettings">حفظ الإعدادات</button><button class="alt back">رجوع</button></section>
+</main><div id="toast" hidden></div>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script><script src="common.js"></script>
 <script>
-$("out").onclick = () => auth.signOut();
-let me, ref, prods = [], sales = [], account = "", subs = [];
-const stop = () => { subs.forEach(f => f()); subs = []; };
-$("up").onclick = () => { if (!$("name").value.trim()) return toast("اكتب اسم المتجر"); auth.createUserWithEmailAndPassword($("email").value, $("pass").value).catch(fail); };
-$("in").onclick = () => auth.signInWithEmailAndPassword($("email").value, $("pass").value).catch(fail);
-auth.onAuthStateChanged(async u => {
-  stop(); me = u; $("out").hidden = !u; if (!u) return show("auth");
-  ref = db.collection("users").doc(u.uid);
-  try {
-    if (!(await ref.get()).exists) await ref.set({ name: $("name").value.trim() || u.email, email: u.email, status: "pending", free: false });
-  } catch (e) { return fail(e); }
-  let active;
-  subs.push(ref.onSnapshot(d => {
-    const s = d.data().status;
-    if (s === "active") { if (!active) { active = true; show("app"); load(); } return; }
-    if (active) return location.reload();
-    show("pay"); $("state").textContent = s === "blocked" ? "الحساب موقوف، تواصل مع الإدارة." : "";
-  }, fail));
-  subs.push(db.doc("settings/main").onSnapshot(d => { const c = d.data() || {}; account = c.account || ""; $("acc").textContent = account ? account + " — " + (c.accountName || "") : "لم يُضف رقم الحساب بعد"; $("fee").textContent = money(c.fee); window.fee = c.fee || 0; }, fail));
-  subs.push(db.doc("payments/" + u.uid).onSnapshot(d => { if (d.exists) $("state").textContent = d.data().status === "rejected" ? "رُفض التحويل، تأكد من رقم العملية وأعد الإرسال." : "طلبك قيد المراجعة."; }, fail));
-});
-$("copy").onclick = () => navigator.clipboard.writeText(account).then(() => toast("تم النسخ"), () => toast("انسخ الرقم يدوياً"));
-$("send").onclick = () => { const r = $("ref").value.trim(); if (!r) return toast("اكتب رقم العملية");
-  db.doc("payments/" + me.uid).set({ ref: r, amount: window.fee, email: me.email, status: "new" }).then(() => toast("تم الإرسال"), fail); };
-function load(){
-  subs.push(ref.collection("products").onSnapshot(q => { prods = q.docs.map(d => ({ id: d.id, ...d.data() })); draw(); }, fail));
-  subs.push(ref.collection("sales").onSnapshot(q => { sales = q.docs.map(d => d.data()); draw(); }, fail));
-}
-function draw(){
-  const today = new Date().toDateString(), td = sales.filter(s => new Date(s.at).toDateString() === today);
-  const sum = (a, k) => a.reduce((t, x) => t + x[k], 0);
-  $("stats").innerHTML = [["مبيعات اليوم", sum(td,"total")], ["ربح اليوم", sum(td,"profit")], ["كل المبيعات", sum(sales,"total")], ["كل الأرباح", sum(sales,"profit")]].map(([l,v]) => `<div>${l}<b>${money(v)}</b></div>`).join("");
-  const sel = $("sp").value;
-  $("sp").innerHTML = prods.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join(""); if (prods.some(p => p.id === sel)) $("sp").value = sel;
-  $("list").innerHTML = prods.map(p => `<div class="row"><span>${esc(p.name)}</span><span>${money(p.price)}</span><b>${p.qty <= 5 ? "⚠️ " : ""}${p.qty}</b></div>`).join("") || "أضف أول منتج من النموذج أعلاه.";
-  const t = {}; sales.forEach(s => t[s.name] = (t[s.name] || 0) + s.qty);
-  $("top").innerHTML = Object.entries(t).sort((a,b) => b[1]-a[1]).slice(0,5).map(([n,q]) => `<div class="row"><span>${esc(n)}</span><b>${q}</b></div>`).join("") || "لا توجد مبيعات بعد.";
-}
-$("add").onclick = () => { const p = { name: $("pn").value.trim(), cost: +$("pc").value, price: +$("pp").value, qty: +$("pq").value };
-  if (!p.name || p.price <= 0 || p.cost < 0 || p.qty < 0) return toast("أكمل بيانات المنتج");
-  ref.collection("products").add(p).catch(fail); ["pn","pc","pp","pq"].forEach(i => $(i).value = ""); };
-$("sell").onclick = () => { const p = prods.find(x => x.id === $("sp").value), q = +$("sq").value;
-  if (!p || q <= 0 || q > p.qty) return toast("تأكد من المنتج والكمية المتوفرة");
-  const b = db.batch();
-  b.update(ref.collection("products").doc(p.id), { qty: firebase.firestore.FieldValue.increment(-q) });
-  b.set(ref.collection("sales").doc(), { name: p.name, qty: q, total: q * p.price, profit: q * (p.price - p.cost), at: Date.now() });
-  b.commit().catch(fail); $("sq").value = ""; toast("تم تسجيل البيع"); };
+$("out").onclick=()=>auth.signOut();let me,ref,prods=[],sales=[],account="",subs=[],settings={},trialTimer;
+const stop=()=>{subs.forEach(f=>f());subs=[];};
+$("up").onclick=async()=>{if(!$("name").value.trim())return toast("اكتب اسم المتجر");try{await auth.createUserWithEmailAndPassword($("email").value,$("pass").value);}catch(e){fail(e)}};
+$("in").onclick=()=>auth.signInWithEmailAndPassword($("email").value,$("pass").value).catch(fail);
+auth.onAuthStateChanged(async u=>{stop();me=u;if(!u){window.loadedFor=null;prods=[];sales=[];return show("auth");}$("out").hidden=!u;ref=db.collection("users").doc(u.uid);try{const d=await ref.get();if(!d.exists){const now=Date.now();await ref.set({name:$("name").value.trim()||u.email,email:u.email,status:"active",free:true,createdAt:now,trialEndsAt:now+7*86400000});}}catch(e){return fail(e)}
+subs.push(ref.onSnapshot(d=>{const x=d.data()||{};const end=x.trialEndsAt||0;const trial=x.free&&end>Date.now();const paid=x.subscriptionEndsAt>Date.now();if(x.status==="blocked"){show("pay");$("trialMsg").textContent="الحساب موقوف، تواصل مع الإدارة.";return;}if(trial||paid||x.status==="active"&&!x.free&&!x.subscriptionEndsAt){show("app");load();if(trial){const days=Math.ceil((end-Date.now())/86400000);toast("متبقي من التجربة المجانية: "+days+" يوم");}return;}show("pay");$("trialMsg").textContent=x.trialEndsAt?"انتهت الفترة التجريبية المجانية. اختر خطة للاشتراك.":"اختر خطة اشتراك لتفعيل الحساب.";},fail));
+subs.push(db.doc("settings/main").onSnapshot(d=>{settings=d.data()||{};account=settings.account||"";$("acc").textContent=account?account+" — "+(settings.accountName||""):"لم يُضف رقم الحساب بعد";renderPlans();},fail));
+subs.push(db.doc("payments/"+u.uid).onSnapshot(d=>{if(d.exists)$("state").textContent=d.data().status==="rejected"?"رُفض التحويل، تحقق من رقم العملية وأعد الإرسال.":"طلبك قيد المراجعة من الإدارة.";},fail));});
+function renderPlans(){const p=settings.plans||{monthly:5000,quarterly:12000,yearly:45000};$("plans").innerHTML=[['monthly','شهري',1],['quarterly','3 أشهر',3],['yearly','سنوي',12]].map(([k,n,m])=>`<div class="row"><b>اشتراك ${n}</b><b>${money(p[k])}</b><button onclick="choosePlan('${k}',${m})">اختيار الخطة</button></div>`).join("");}
+let selectedPlan='monthly',selectedMonths=1;window.choosePlan=(k,m)=>{selectedPlan=k;selectedMonths=m;toast('تم اختيار الخطة. حوّل المبلغ عبر بنكك ثم أدخل رقم العملية.');};
+$("bankak").onclick=()=>toast("افتح تطبيق بنكك من جهازك وأكمل التحويل، ثم أدخل رقم العملية هنا.");
+$("send").onclick=()=>{const r=$("ref").value.trim();if(!r)return toast("اكتب رقم العملية");const p=settings.plans||{monthly:5000,quarterly:12000,yearly:45000};db.doc("payments/"+me.uid).set({ref:r,amount:p[selectedPlan],plan:selectedPlan,months:selectedMonths,email:me.email,status:"new",createdAt:Date.now()}).then(()=>toast("تم إرسال الطلب للمراجعة"),fail)};
+function load(){if(window.loadedFor===me.uid)return;window.loadedFor=me.uid;subs.push(ref.collection("products").onSnapshot(q=>{prods=q.docs.map(d=>({id:d.id,...d.data()}));draw();},fail));subs.push(ref.collection("sales").onSnapshot(q=>{sales=q.docs.map(d=>d.data());draw();},fail));}
+function draw(){const today=new Date().toDateString(),td=sales.filter(s=>new Date(s.at).toDateString()===today),sum=(a,k)=>a.reduce((t,x)=>t+(+x[k]||0),0);$("stats").innerHTML=[["مبيعات اليوم",sum(td,"total")],["ربح اليوم",sum(td,"profit")],["كل المبيعات",sum(sales,"total")],["كل الأرباح",sum(sales,"profit")]].map(([l,v])=>`<div>${l}<b>${money(v)}</b></div>`).join("");const sel=$("sp").value;$("sp").innerHTML=prods.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join("");if(prods.some(p=>p.id===sel))$("sp").value=sel;const low=prods.filter(p=>p.qty<=Number(p.lowStock??settings.defaultLow??5));$("alerts").innerHTML=low.map(p=>`<div class="row warning">⚠️ ${esc(p.name)} — المتبقي ${p.qty}</div>`).join("")||"لا توجد أصناف قريبة من النفاد.";$("list").innerHTML=prods.map(p=>`<div class="row"><span>${esc(p.name)}</span><span>${money(p.price)}</span><b>${p.qty<=Number(p.lowStock??settings.defaultLow??5)?"⚠️ ":""}${p.qty}</b></div>`).join("")||"أضف أول منتج.";const t={};sales.forEach(s=>t[s.name]=(t[s.name]||0)+s.qty);$("top").innerHTML=Object.entries(t).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([n,q])=>`<div class="row"><span>${esc(n)}</span><b>${q}</b></div>`).join("")||"لا توجد مبيعات بعد.";}
+$("add").onclick=()=>{const p={name:$("pn").value.trim(),cost:+$("pc").value,price:+$("pp").value,qty:+$("pq").value,lowStock:$("pl").value===""?5:+$("pl").value};if(!p.name||p.price<0||p.cost<0||p.qty<0||!Number.isInteger(p.qty)||p.lowStock<0)return toast("أكمل بيانات المنتج بصورة صحيحة");ref.collection("products").add(p).then(()=>["pn","pc","pp","pq","pl"].forEach(i=>$(i).value="")).catch(fail)};
+async function recordSale(items,source){const batch=db.batch();for(const it of items){const p=prods.find(x=>x.id===it.id);if(!p||!Number.isInteger(it.qty)||it.qty<=0||it.qty>p.qty)throw new Error("الكمية غير صحيحة أو تتجاوز المخزون للصنف: "+(p?.name||"غير معروف"));batch.update(ref.collection("products").doc(p.id),{qty:firebase.firestore.FieldValue.increment(-it.qty)});batch.set(ref.collection("sales").doc(),{name:p.name,productId:p.id,qty:it.qty,total:it.qty*p.price,profit:it.qty*(p.price-p.cost),at:Date.now(),source});}await batch.commit();}
+$("sell").onclick=async()=>{const p=prods.find(x=>x.id===$("sp").value),q=+$("sq").value;if(!p||!Number.isInteger(q)||q<=0||q>p.qty)return toast("تأكد من المنتج والكمية المتوفرة");try{await recordSale([{id:p.id,qty:q}],"manual");$("sq").value="";toast("تم تسجيل البيع وخصم الكمية من المخزون")}catch(e){fail(e)}};
+$("scan").onclick=async()=>{const f=$("receipt").files[0];if(!f)return toast("التقط صورة الفاتورة أو اختر صورة أولاً");$("ocrReview").innerHTML="";$("ocrStatus").textContent="جارٍ قراءة الصورة… قد يستغرق ذلك بعض الوقت.";try{const result=await Tesseract.recognize(f,"ara+eng",{logger:m=>{if(m.status==="recognizing text")$("ocrStatus").textContent="جاري قراءة الفاتورة: "+Math.round((m.progress||0)*100)+"٪";}});const lines=(result.data.text||"").split(/\n/).map(x=>x.trim()).filter(Boolean);const candidates=[];for(const line of lines){const nums=line.match(/\d+(?:[.,]\d+)?/g)||[];const matches=prods.filter(p=>line.toLowerCase().includes(String(p.name).toLowerCase()));if(matches.length===1&&nums.length){const qty=Number(nums[0].replace(',','.'));if(Number.isInteger(qty)&&qty>0)candidates.push({id:matches[0].id,qty,line});else candidates.push({id:"",qty:0,line});}else if(/[\u0600-\u06FF]/.test(line)&&nums.length)candidates.push({id:"",qty:0,line});}if(!candidates.length){$("ocrStatus").textContent="تعذرت قراءة أصناف وكميات واضحة. الأسباب المحتملة: الصورة أو الخط غير واضح، أو أسماء الأصناف/كميات البيع غير محددة. جرّب صورة أوضح أو استخدم الإدخال اليدوي.";return;}renderOCR(candidates);$("ocrStatus").textContent="تم استخراج نص مبدئي. راجع كل صنف وكميته وصحح أي خطأ قبل اعتماد الخصم.";}catch(e){$("ocrStatus").textContent="تعذرت قراءة الصورة: "+e.message+". تحقق من وضوح الصورة واتصال الإنترنت، أو استخدم الإدخال اليدوي."}};
+function renderOCR(rows){const html=rows.map((r,i)=>`<div class="ocrrow"><small>النص المقروء: ${esc(r.line)}</small><select id="oi${i}"><option value="">اختر الصنف الصحيح</option>${prods.map(p=>`<option value="${p.id}" ${p.id===r.id?"selected":""}>${esc(p.name)}</option>`).join("")}</select><input id="oq${i}" type="number" min="1" step="1" value="${r.qty||""}" placeholder="كمية البيع"></div>`).join("");$("ocrReview").innerHTML=html+`<button id="confirmOCR">اعتماد البيع وخصم المخزون</button>`;$("confirmOCR").onclick=async()=>{const items=rows.map((r,i)=>({id:$("oi"+i).value,qty:+$("oq"+i).value}));if(items.some(x=>!x.id||!Number.isInteger(x.qty)||x.qty<=0))return toast("حدد الصنف والكمية الصحيحة لكل سطر");const merged={};items.forEach(x=>merged[x.id]=(merged[x.id]||0)+x.qty);try{await recordSale(Object.entries(merged).map(([id,qty])=>({id,qty})),"receipt_ocr");$("ocrStatus").textContent="تم اعتماد الفاتورة وخصم جميع الكميات من المخزون.";$("ocrReview").innerHTML="";}catch(e){$("ocrStatus").textContent="لم يتم الخصم: "+e.message+". راجع الكميات أو استخدم الإدخال اليدوي."}}}
+$("settingsBtn").onclick=()=>show("settings");$("plansBtn").onclick=()=>{show("pay");renderPlans()};document.querySelectorAll(".back").forEach(b=>b.onclick=()=>show("app"));$("saveSettings").onclick=()=>{const n=+$("defaultLow").value;if(n<0||!Number.isInteger(n))return toast("أدخل رقماً صحيحاً");db.doc("users/"+me.uid).update({defaultLow:n}).then(()=>toast("تم الحفظ"),fail)};
 </script></body></html>
