@@ -9,7 +9,32 @@
 <div class="box"><h3>تسجيل بيع يدوي</h3><select id="sp"></select><input id="sq" type="number" min="1" step="1" placeholder="الكمية"><button id="sell">تسجيل البيع</button></div>
 <div class="box"><h3>إضافة منتج</h3><input id="pn" placeholder="اسم المنتج"><input id="pc" type="number" min="0" step="0.01" placeholder="سعر الشراء"><input id="pp" type="number" min="0" step="0.01" placeholder="سعر البيع"><input id="pq" type="number" min="0" step="1" placeholder="الكمية بالمخزن"><input id="pl" type="number" min="0" step="1" placeholder="حد التنبيه (مثلاً 5)"><button id="add">إضافة المنتج</button></div>
 <div class="box"><h3>تنبيهات المخزون</h3><div id="alerts"></div></div><div class="box"><h3>المخزون</h3><div id="list"></div></div><div class="box"><h3>الأكثر مبيعاً</h3><div id="top"></div></div></section>
-<section id="settings" class="box" hidden><h2>الإعدادات</h2><p>حد التنبيه الافتراضي للمخزون: <input id="defaultLow" type="number" min="0" step="1" value="5"></p><button id="saveSettings">حفظ الإعدادات</button><button class="alt back">رجوع</button></section>
+<section id="settings" class="box" hidden>
+<h2>الإعدادات</h2>
+<div class="box">
+<h3>إعدادات المخزون</h3>
+<label>حد التنبيه الافتراضي للمخزون:</label>
+<input id="defaultLow" type="number" min="0" step="1" value="5">
+<button id="saveSettings">حفظ الإعدادات</button>
+</div>
+<div class="box">
+<h3>الخصوصية والأمان</h3>
+<p>بيانات حسابك محفوظة في قاعدة بيانات التطبيق. لا تكتب كلمة مرورك في أي مكان غير حقول التحديث أدناه، ولا يطلب التطبيق منك إرسالها للإدارة.</p>
+<label>كلمة المرور الحالية للتأكيد</label>
+<input id="securityCurrentPass" type="password" autocomplete="current-password" placeholder="كلمة المرور الحالية">
+<label>كلمة المرور الجديدة</label>
+<input id="securityNewPass" type="password" autocomplete="new-password" minlength="6" placeholder="6 أحرف على الأقل">
+<button id="changePass">تغيير كلمة المرور</button>
+<hr>
+<label>البريد الإلكتروني الجديد</label>
+<input id="newAccountEmail" type="email" autocomplete="email" placeholder="أدخل البريد الإلكتروني الجديد">
+<label>كلمة المرور الحالية لتأكيد تغيير البريد</label>
+<input id="emailCurrentPass" type="password" autocomplete="current-password" placeholder="كلمة المرور الحالية">
+<button id="changeEmail">تغيير البريد الإلكتروني</button>
+<p id="securityStatus" aria-live="polite"></p>
+</div>
+<button class="alt back">رجوع</button>
+</section>
 </main><div id="toast" hidden></div>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script><script src="common.js"></script>
 <script>
@@ -32,5 +57,58 @@ async function recordSale(items,source){const batch=db.batch();for(const it of i
 $("sell").onclick=async()=>{const p=prods.find(x=>x.id===$("sp").value),q=+$("sq").value;if(!p||!Number.isInteger(q)||q<=0||q>p.qty)return toast("تأكد من المنتج والكمية المتوفرة");try{await recordSale([{id:p.id,qty:q}],"manual");$("sq").value="";toast("تم تسجيل البيع وخصم الكمية من المخزون")}catch(e){fail(e)}};
 $("scan").onclick=async()=>{const f=$("receipt").files[0];if(!f)return toast("التقط صورة الفاتورة أو اختر صورة أولاً");$("ocrReview").innerHTML="";$("ocrStatus").textContent="جارٍ قراءة الصورة… قد يستغرق ذلك بعض الوقت.";try{const result=await Tesseract.recognize(f,"ara+eng",{logger:m=>{if(m.status==="recognizing text")$("ocrStatus").textContent="جاري قراءة الفاتورة: "+Math.round((m.progress||0)*100)+"٪";}});const lines=(result.data.text||"").split(/\n/).map(x=>x.trim()).filter(Boolean);const candidates=[];for(const line of lines){const nums=line.match(/\d+(?:[.,]\d+)?/g)||[];const matches=prods.filter(p=>line.toLowerCase().includes(String(p.name).toLowerCase()));if(matches.length===1&&nums.length){const qty=Number(nums[0].replace(',','.'));if(Number.isInteger(qty)&&qty>0)candidates.push({id:matches[0].id,qty,line});else candidates.push({id:"",qty:0,line});}else if(/[\u0600-\u06FF]/.test(line)&&nums.length)candidates.push({id:"",qty:0,line});}if(!candidates.length){$("ocrStatus").textContent="تعذرت قراءة أصناف وكميات واضحة. الأسباب المحتملة: الصورة أو الخط غير واضح، أو أسماء الأصناف/كميات البيع غير محددة. جرّب صورة أوضح أو استخدم الإدخال اليدوي.";return;}renderOCR(candidates);$("ocrStatus").textContent="تم استخراج نص مبدئي. راجع كل صنف وكميته وصحح أي خطأ قبل اعتماد الخصم.";}catch(e){$("ocrStatus").textContent="تعذرت قراءة الصورة: "+e.message+". تحقق من وضوح الصورة واتصال الإنترنت، أو استخدم الإدخال اليدوي."}};
 function renderOCR(rows){const html=rows.map((r,i)=>`<div class="ocrrow"><small>النص المقروء: ${esc(r.line)}</small><select id="oi${i}"><option value="">اختر الصنف الصحيح</option>${prods.map(p=>`<option value="${p.id}" ${p.id===r.id?"selected":""}>${esc(p.name)}</option>`).join("")}</select><input id="oq${i}" type="number" min="1" step="1" value="${r.qty||""}" placeholder="كمية البيع"></div>`).join("");$("ocrReview").innerHTML=html+`<button id="confirmOCR">اعتماد البيع وخصم المخزون</button>`;$("confirmOCR").onclick=async()=>{const items=rows.map((r,i)=>({id:$("oi"+i).value,qty:+$("oq"+i).value}));if(items.some(x=>!x.id||!Number.isInteger(x.qty)||x.qty<=0))return toast("حدد الصنف والكمية الصحيحة لكل سطر");const merged={};items.forEach(x=>merged[x.id]=(merged[x.id]||0)+x.qty);try{await recordSale(Object.entries(merged).map(([id,qty])=>({id,qty})),"receipt_ocr");$("ocrStatus").textContent="تم اعتماد الفاتورة وخصم جميع الكميات من المخزون.";$("ocrReview").innerHTML="";}catch(e){$("ocrStatus").textContent="لم يتم الخصم: "+e.message+". راجع الكميات أو استخدم الإدخال اليدوي."}}}
-$("settingsBtn").onclick=()=>show("settings");$("plansBtn").onclick=()=>{show("pay");renderPlans()};document.querySelectorAll(".back").forEach(b=>b.onclick=()=>show("app"));$("saveSettings").onclick=()=>{const n=+$("defaultLow").value;if(n<0||!Number.isInteger(n))return toast("أدخل رقماً صحيحاً");db.doc("users/"+me.uid).update({defaultLow:n}).then(()=>toast("تم الحفظ"),fail)};
+
+// الخصوصية والأمان: تتطلب تغييرات بيانات الدخول إعادة تأكيد كلمة المرور الحالية.
+async function reauthenticateForAccountChange(password) {
+  if (!me || !me.email) throw new Error("تعذر تحديد الحساب الحالي.");
+  if (!password) throw new Error("أدخل كلمة المرور الحالية للتأكيد.");
+  const credential = firebase.auth.EmailAuthProvider.credential(me.email, password);
+  await me.reauthenticateWithCredential(credential);
+}
+
+$("changePass").onclick = async () => {
+  const current = $("securityCurrentPass").value;
+  const next = $("securityNewPass").value;
+  $("securityStatus").textContent = "";
+  if (next.length < 6) return toast("كلمة المرور الجديدة يجب ألا تقل عن 6 أحرف.");
+  try {
+    await reauthenticateForAccountChange(current);
+    await me.updatePassword(next);
+    $("securityCurrentPass").value = "";
+    $("securityNewPass").value = "";
+    $("securityStatus").textContent = "تم تغيير كلمة المرور بنجاح.";
+    toast("تم تغيير كلمة المرور.");
+  } catch (e) {
+    $("securityStatus").textContent = "تعذر تغيير كلمة المرور: " + (e.code === "auth/wrong-password" ? "كلمة المرور الحالية غير صحيحة." : e.message);
+  }
+};
+
+$("changeEmail").onclick = async () => {
+  const nextEmail = $("newAccountEmail").value.trim();
+  const current = $("emailCurrentPass").value;
+  $("securityStatus").textContent = "";
+  if (!nextEmail || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(nextEmail))
+    return toast("أدخل بريداً إلكترونياً صحيحاً.");
+  if (nextEmail.toLowerCase() === (me.email || "").toLowerCase())
+    return toast("هذا هو بريدك الحالي بالفعل.");
+  try {
+    await reauthenticateForAccountChange(current);
+    await me.updateEmail(nextEmail);
+    await me.sendEmailVerification();
+    await ref.update({email: nextEmail});
+    $("emailCurrentPass").value = "";
+    $("newAccountEmail").value = "";
+    $("securityStatus").textContent = "تم تحديث البريد. أرسلنا رسالة تحقق إلى البريد الجديد؛ افتحها لتأكيده.";
+    toast("تم تغيير البريد الإلكتروني. تحقق من صندوق الوارد.");
+  } catch (e) {
+    const messages = {
+      "auth/wrong-password": "كلمة المرور الحالية غير صحيحة.",
+      "auth/email-already-in-use": "هذا البريد مستخدم في حساب آخر.",
+      "auth/invalid-email": "صيغة البريد الإلكتروني غير صحيحة.",
+      "auth/requires-recent-login": "انتهت صلاحية تأكيد الدخول. سجّل الخروج ثم ادخل مجدداً وحاول مرة أخرى."
+    };
+    $("securityStatus").textContent = "تعذر تغيير البريد: " + (messages[e.code] || e.message);
+  }
+};
+\n$("settingsBtn").onclick=()=>show("settings");$("plansBtn").onclick=()=>{show("pay");renderPlans()};document.querySelectorAll(".back").forEach(b=>b.onclick=()=>show("app"));$("saveSettings").onclick=()=>{const n=+$("defaultLow").value;if(n<0||!Number.isInteger(n))return toast("أدخل رقماً صحيحاً");db.doc("users/"+me.uid).update({defaultLow:n}).then(()=>toast("تم الحفظ"),fail)};
 </script></body></html>
