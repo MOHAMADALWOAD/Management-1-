@@ -1,11 +1,26 @@
 <!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1912"><meta name="description" content="نظام إدارة المبيعات والمخزون"><title>نظام إدارة المبيعات</title></head><body>
-<header><b>نظام إدارة المبيعات</b><span><button class="alt" id="settingsBtn" hidden>الإعدادات</button> <button class="alt" id="plansBtn" hidden>الاشتراكات</button> <button class="alt" id="out" hidden>خروج</button></span></header>
+<header><b>نظام إدارة المبيعات</b><span><button class="alt" id="settingsBtn" hidden>⚙️ الإعدادات</button> <button class="alt" id="plansBtn" hidden>👑 الاشتراكات</button> <button class="alt" id="out" hidden>خروج</button></span></header>
 <main>
 <section id="auth" class="box auth-card"><h2>حسابك</h2><input id="name" placeholder="اسم المتجر (للحساب الجديد)"><input id="email" type="email" placeholder="البريد الإلكتروني"><input id="pass" type="password" placeholder="كلمة المرور (6 أحرف على الأقل)"><button id="in">دخول</button> <button class="alt" id="up">فتح حساب جديد</button><p>كل حساب جديد يحصل على تجربة مجانية لمدة 7 أيام.</p></section>
 <section id="pay" class="box subscription-card" hidden><button type="button" class="alt" id="payBack" hidden>← رجوع إلى لوحة التحكم</button><h2>الاشتراك وتفعيل الحساب</h2><p id="trialMsg"></p><div id="plans"></div><p>الدفع عبر بنكك:</p><p>حوّل المبلغ إلى <b id="acc"></b></p><button id="bankak" type="button">فتح بنكك لإتمام التحويل</button><input id="ref" inputmode="numeric" placeholder="رقم العملية من إشعار بنكك"><button id="send">إرسال إثبات الدفع للمراجعة</button><p id="state" aria-live="polite"></p><p class="muted-note">لا ترسل كلمة المرور أو بيانات الدخول إلى أي شخص. رقم العملية فقط يكفي للمراجعة.</p></section>
 <section id="app" class="dashboard" hidden><div class="dashboard-heading"><div><span class="eyebrow">مساحة العمل</span><h2>لوحة التحكم</h2><p>نظرة سريعة على أداء متجرك ومخزونك.</p></div><span class="live-badge">● النظام يعمل</span></div><div class="stats" id="stats"></div>
-<div class="box receipt-box" id="receiptBox"><h3>تصوير فاتورة المبيعات (قراءة تلقائية)</h3><p>صوّر الفاتورة أو اختر صورة واضحة. راجع الأصناف والكميات المستخرجة قبل اعتماد الخصم.</p><div class="receipt-actions"><input id="receipt" type="file" accept="image/*" capture="environment"><button id="scan">▣ قراءة الفاتورة</button></div><p id="ocrStatus" aria-live="polite"></p><div id="ocrReview"></div></div>
+<div class="box receipt-box" id="receiptBox">
+  <div class="receipt-head">
+    <div class="receipt-icon" aria-hidden="true">▤</div>
+    <div><h3>قراءة فاتورة المبيعات</h3><p>صوّر الفاتورة أو اختر صورة واضحة من المعرض، ثم راجع الأصناف والكميات قبل اعتماد الخصم.</p></div>
+  </div>
+  <input id="receiptGallery" class="file-hidden" type="file" accept="image/*">
+  <input id="receiptCamera" class="file-hidden" type="file" accept="image/*" capture="environment">
+  <div class="receipt-actions">
+    <button type="button" class="receipt-pick" id="pickGallery">🖼️ اختيار صورة من المعرض</button>
+    <button type="button" class="receipt-pick camera-pick" id="pickCamera">📷 تصوير بالكاميرا</button>
+  </div>
+  <div class="receipt-selected" id="receiptSelected" aria-live="polite">لم يتم اختيار صورة بعد</div>
+  <button type="button" id="scan" class="scan-button">▣ قراءة الفاتورة</button>
+  <p class="privacy-note">🔒 تتم قراءة الصورة داخل المتصفح ولا يتم رفعها أو الاحتفاظ بها في قاعدة البيانات.</p>
+  <p id="ocrStatus" aria-live="polite"></p><div id="ocrReview"></div>
+</div>
 <div class="box manual-box" id="manualBox"><h3>تسجيل بيع يدوي</h3><div class="manual-fields"><label>المنتج<select id="sp"></select></label><label>الكمية<input id="sq" type="number" min="1" step="1" placeholder="1"></label><button id="sell">🛒 تسجيل البيع</button></div></div>
 <div class="box add-box" id="addBox"><h3>إضافة منتج</h3><div class="product-fields"><input id="pn" placeholder="اسم المنتج"><input id="pc" type="number" min="0" step="0.01" placeholder="سعر الشراء"><input id="pp" type="number" min="0" step="0.01" placeholder="سعر البيع"><input id="pq" type="number" min="0" step="1" placeholder="الكمية بالمخزن"><input id="pl" type="number" min="0" step="1" placeholder="حد التنبيه (مثلاً 5)"></div><button id="add">＋ إضافة المنتج</button></div>
 <div class="box alerts-box" id="alertsBox"><h3>تنبيهات المخزون</h3><div id="alerts"></div></div><div class="box inventory-box" id="inventoryBox"><h3>المخزون</h3><div id="list"></div></div><div class="box top-box" id="topBox"><h3>الأكثر مبيعاً</h3><div id="top"></div></div></section>
@@ -36,7 +51,7 @@
 <button class="alt back">رجوع</button>
 </section>
 </main><div id="toast" hidden></div>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script><script src="common.js?v=4"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script><script src="common.js?v=5"></script>
 <script>
 $("out").onclick=()=>auth.signOut();let me,ref,prods=[],sales=[],account="",subs=[],settings={},trialTimer,hasAccess=false;
 const MAX_TIMEOUT = 2147483647; // الحد الأقصى الآمن لمؤقتات المتصفح
@@ -243,7 +258,57 @@ async function recordSale(items,source){
   });
 }
 $("sell").onclick=async()=>{const p=prods.find(x=>x.id===$("sp").value),q=+$("sq").value;if(!p||!Number.isInteger(q)||q<=0||q>p.qty)return toast("تأكد من المنتج والكمية المتوفرة");try{await recordSale([{id:p.id,qty:q}],"manual");$("sq").value="";toast("تم تسجيل البيع وخصم الكمية من المخزون")}catch(e){fail(e)}};
-$("scan").onclick=async()=>{const f=$("receipt").files[0];if(!f)return toast("التقط صورة الفاتورة أو اختر صورة أولاً");$("ocrReview").innerHTML="";$("ocrStatus").textContent="جارٍ قراءة الصورة… قد يستغرق ذلك بعض الوقت.";try{const result=await Tesseract.recognize(f,"ara+eng",{logger:m=>{if(m.status==="recognizing text")$("ocrStatus").textContent="جاري قراءة الفاتورة: "+Math.round((m.progress||0)*100)+"٪";}});const lines=(result.data.text||"").split(/\n/).map(x=>x.trim()).filter(Boolean);const candidates=[];for(const line of lines){const nums=line.match(/\d+(?:[.,]\d+)?/g)||[];const matches=prods.filter(p=>line.toLowerCase().includes(String(p.name).toLowerCase()));if(matches.length===1&&nums.length){const qty=Number(nums[0].replace(',','.'));if(Number.isInteger(qty)&&qty>0)candidates.push({id:matches[0].id,qty,line});else candidates.push({id:"",qty:0,line});}else if(/[\u0600-\u06FF]/.test(line)&&nums.length)candidates.push({id:"",qty:0,line});}if(!candidates.length){$("ocrStatus").textContent="تعذرت قراءة أصناف وكميات واضحة. الأسباب المحتملة: الصورة أو الخط غير واضح، أو أسماء الأصناف/كميات البيع غير محددة. جرّب صورة أوضح أو استخدم الإدخال اليدوي.";return;}renderOCR(candidates);$("ocrStatus").textContent="تم استخراج نص مبدئي. راجع كل صنف وكميته وصحح أي خطأ قبل اعتماد الخصم.";}catch(e){$("ocrStatus").textContent="تعذرت قراءة الصورة: "+e.message+". تحقق من وضوح الصورة واتصال الإنترنت، أو استخدم الإدخال اليدوي."}};
+let selectedReceiptFile = null;
+function setReceiptFile(file) {
+  if (!file) return;
+  if (!file.type || !file.type.startsWith("image/")) return toast("اختر ملف صورة صالحاً.");
+  selectedReceiptFile = file;
+  $("receiptSelected").textContent = "تم اختيار: " + (file.name || "صورة الفاتورة");
+  $("ocrStatus").textContent = "الصورة جاهزة للقراءة. لن يتم حفظها أو رفعها.";
+  $("ocrReview").innerHTML = "";
+}
+$("pickGallery").onclick=()=>$("receiptGallery").click();
+$("pickCamera").onclick=()=>$("receiptCamera").click();
+$("receiptGallery").onchange=e=>setReceiptFile(e.target.files && e.target.files[0]);
+$("receiptCamera").onchange=e=>setReceiptFile(e.target.files && e.target.files[0]);
+$("scan").onclick=async()=>{
+  const f=selectedReceiptFile;
+  if(!f)return toast("اختر صورة من المعرض أو التقط صورة بالكاميرا أولاً");
+  $("ocrReview").innerHTML="";
+  $("scan").disabled=true;
+  $("ocrStatus").textContent="جارٍ قراءة الصورة محلياً…";
+  try {
+    const result=await Tesseract.recognize(f,"ara+eng",{logger:m=>{
+      if(m.status==="recognizing text")$("ocrStatus").textContent="جاري قراءة الفاتورة: "+Math.round((m.progress||0)*100)+"٪";
+    }});
+    const lines=(result.data.text||"").split(/\n/).map(x=>x.trim()).filter(Boolean);
+    const candidates=[];
+    for(const line of lines){
+      const nums=line.match(/\d+(?:[.,]\d+)?/g)||[];
+      const matches=prods.filter(p=>line.toLowerCase().includes(String(p.name).toLowerCase()));
+      if(matches.length===1&&nums.length){
+        const qty=Number(nums[0].replace(',','.'));
+        if(Number.isInteger(qty)&&qty>0)candidates.push({id:matches[0].id,qty,line});
+        else candidates.push({id:"",qty:0,line});
+      } else if(/[\u0600-\u06FF]/.test(line)&&nums.length)candidates.push({id:"",qty:0,line});
+    }
+    if(!candidates.length){
+      $("ocrStatus").textContent="تعذرت قراءة أصناف وكميات واضحة. جرّب صورة أوضح أو استخدم الإدخال اليدوي.";
+      return;
+    }
+    renderOCR(candidates);
+    $("ocrStatus").textContent="تم استخراج النص. راجع الأصناف والكميات قبل اعتماد الخصم.";
+  } catch(e) {
+    $("ocrStatus").textContent="تعذرت قراءة الصورة: "+e.message+". تحقق من وضوحها أو استخدم الإدخال اليدوي.";
+  } finally {
+    // تحرير مرجع الصورة فور انتهاء القراءة؛ لا تُرفع إلى Firebase ولا تُخزّن.
+    selectedReceiptFile=null;
+    $("receiptGallery").value="";
+    $("receiptCamera").value="";
+    $("receiptSelected").textContent="تمت معالجة الصورة محلياً؛ اختر صورة أخرى عند الحاجة.";
+    $("scan").disabled=false;
+  }
+};
 function renderOCR(rows){const html=rows.map((r,i)=>`<div class="ocrrow"><small>النص المقروء: ${esc(r.line)}</small><select id="oi${i}"><option value="">اختر الصنف الصحيح</option>${prods.map(p=>`<option value="${p.id}" ${p.id===r.id?"selected":""}>${esc(p.name)}</option>`).join("")}</select><input id="oq${i}" type="number" min="1" step="1" value="${r.qty||""}" placeholder="كمية البيع"></div>`).join("");$("ocrReview").innerHTML=html+`<button id="confirmOCR">اعتماد البيع وخصم المخزون</button>`;$("confirmOCR").onclick=async()=>{const items=rows.map((r,i)=>({id:$("oi"+i).value,qty:+$("oq"+i).value}));if(items.some(x=>!x.id||!Number.isInteger(x.qty)||x.qty<=0))return toast("حدد الصنف والكمية الصحيحة لكل سطر");const merged={};items.forEach(x=>merged[x.id]=(merged[x.id]||0)+x.qty);try{await recordSale(Object.entries(merged).map(([id,qty])=>({id,qty})),"receipt_ocr");$("ocrStatus").textContent="تم اعتماد الفاتورة وخصم جميع الكميات من المخزون.";$("ocrReview").innerHTML="";}catch(e){$("ocrStatus").textContent="لم يتم الخصم: "+e.message+". راجع الكميات أو استخدم الإدخال اليدوي."}}}
 
 // الخصوصية والأمان: تتطلب تغييرات بيانات الدخول إعادة تأكيد كلمة المرور الحالية.
