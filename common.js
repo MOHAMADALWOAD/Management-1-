@@ -298,5 +298,13 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 22px 0; }
   .dashboard-heading { align-items: flex-start; flex-direction: column; }
   .live-badge { align-self: flex-start; }
 }
+
+/* تحسينات تفاعلية وإتاحة */
+button:disabled { opacity: .55; cursor: not-allowed; transform: none; box-shadow: none; }
+.plan-row.selected { background: rgba(13,148,98,.10); border-radius: 13px; padding-inline: 12px !important; }
+#plans button.chosen { color: #10251a; background: linear-gradient(135deg,#f1d16b,var(--gold)); }
+.muted-note { font-size: 12px; }
+#list .row, #alerts .row, #top .row { min-height: 48px; }
+@media (prefers-reduced-motion: reduce) { *,*::before,*::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; } }
 </style>
 `);
