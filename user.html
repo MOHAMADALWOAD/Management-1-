@@ -1,15 +1,15 @@
 <!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>نظام إدارة المبيعات</title></head><body>
-<header><b>نظام إدارة المبيعات</b><span><button class="alt" id="settingsBtn">الإعدادات</button> <button class="alt" id="plansBtn">الاشتراكات</button> <button class="alt" id="out" hidden>خروج</button></span></header>
+<header><b>نظام إدارة المبيعات</b><span><button class="alt" id="settingsBtn" hidden>الإعدادات</button> <button class="alt" id="plansBtn" hidden>الاشتراكات</button> <button class="alt" id="out" hidden>خروج</button></span></header>
 <main>
-<section id="auth" class="box"><h2>حسابك</h2><input id="name" placeholder="اسم المتجر (للحساب الجديد)"><input id="email" type="email" placeholder="البريد الإلكتروني"><input id="pass" type="password" placeholder="كلمة المرور (6 أحرف على الأقل)"><button id="in">دخول</button> <button class="alt" id="up">فتح حساب جديد</button><p>كل حساب جديد يحصل على تجربة مجانية لمدة 7 أيام.</p></section>
-<section id="pay" class="box" hidden><h2>الاشتراك وتفعيل الحساب</h2><p id="trialMsg"></p><div id="plans"></div><p>الدفع عبر بنكك:</p><p>حوّل المبلغ إلى <b id="acc"></b></p><button id="bankak" type="button">فتح بنكك لإتمام التحويل</button><input id="ref" inputmode="numeric" placeholder="رقم العملية من إشعار بنكك"><button id="send">إرسال إثبات الدفع للمراجعة</button><p id="state"></p></section>
-<section id="app" hidden><div class="stats" id="stats"></div>
+<section id="auth" class="box auth-card"><h2>حسابك</h2><input id="name" placeholder="اسم المتجر (للحساب الجديد)"><input id="email" type="email" placeholder="البريد الإلكتروني"><input id="pass" type="password" placeholder="كلمة المرور (6 أحرف على الأقل)"><button id="in">دخول</button> <button class="alt" id="up">فتح حساب جديد</button><p>كل حساب جديد يحصل على تجربة مجانية لمدة 7 أيام.</p></section>
+<section id="pay" class="box subscription-card" hidden><h2>الاشتراك وتفعيل الحساب</h2><p id="trialMsg"></p><div id="plans"></div><p>الدفع عبر بنكك:</p><p>حوّل المبلغ إلى <b id="acc"></b></p><button id="bankak" type="button">فتح بنكك لإتمام التحويل</button><input id="ref" inputmode="numeric" placeholder="رقم العملية من إشعار بنكك"><button id="send">إرسال إثبات الدفع للمراجعة</button><p id="state"></p></section>
+<section id="app" class="dashboard" hidden><div class="dashboard-heading"><div><span class="eyebrow">مساحة العمل</span><h2>لوحة التحكم</h2><p>نظرة سريعة على أداء متجرك ومخزونك.</p></div><span class="live-badge">● النظام يعمل</span></div><div class="stats" id="stats"></div>
 <div class="box"><h3>تصوير فاتورة المبيعات (قراءة تلقائية)</h3><p>صوّر الفاتورة أو اختر صورة واضحة. راجع الأصناف والكميات المستخرجة قبل اعتماد الخصم.</p><input id="receipt" type="file" accept="image/*" capture="environment"><button id="scan">قراءة الفاتورة</button><p id="ocrStatus" aria-live="polite"></p><div id="ocrReview"></div></div>
 <div class="box"><h3>تسجيل بيع يدوي</h3><select id="sp"></select><input id="sq" type="number" min="1" step="1" placeholder="الكمية"><button id="sell">تسجيل البيع</button></div>
 <div class="box"><h3>إضافة منتج</h3><input id="pn" placeholder="اسم المنتج"><input id="pc" type="number" min="0" step="0.01" placeholder="سعر الشراء"><input id="pp" type="number" min="0" step="0.01" placeholder="سعر البيع"><input id="pq" type="number" min="0" step="1" placeholder="الكمية بالمخزن"><input id="pl" type="number" min="0" step="1" placeholder="حد التنبيه (مثلاً 5)"><button id="add">إضافة المنتج</button></div>
 <div class="box"><h3>تنبيهات المخزون</h3><div id="alerts"></div></div><div class="box"><h3>المخزون</h3><div id="list"></div></div><div class="box"><h3>الأكثر مبيعاً</h3><div id="top"></div></div></section>
-<section id="settings" class="box" hidden>
+<section id="settings" class="box settings-card" hidden>
 <h2>الإعدادات</h2>
 <div class="box">
 <h3>إعدادات المخزون</h3>
@@ -38,7 +38,7 @@
 </main><div id="toast" hidden></div>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script><script src="common.js"></script>
 <script>
-$("out").onclick=()=>auth.signOut();let me,ref,prods=[],sales=[],account="",subs=[],settings={},trialTimer;
+$("out").onclick=()=>auth.signOut();let me,ref,prods=[],sales=[],account="",subs=[],settings={},trialTimer,hasAccess=false;
 const stop=()=>{subs.forEach(f=>f());subs=[];};
 $("up").onclick=async()=>{
   const name=$("name").value.trim(), email=$("email").value.trim();
@@ -67,8 +67,8 @@ $("up").onclick=async()=>{
   }
 };
 $("in").onclick=()=>auth.signInWithEmailAndPassword($("email").value,$("pass").value).catch(fail);
-auth.onAuthStateChanged(async u=>{stop();me=u;if(!u){window.loadedFor=null;prods=[];sales=[];return show("auth");}$("out").hidden=!u;ref=db.collection("users").doc(u.uid);try{const d=await ref.get();if(!d.exists){const now=Date.now();await ref.set({name:$("name").value.trim()||u.email,email:u.email,status:"active",free:true,createdAt:now,trialEndsAt:now+7*86400000});}}catch(e){return fail(e)}
-subs.push(ref.onSnapshot(d=>{const x=d.data()||{};const end=x.trialEndsAt||0;const trial=x.free&&end>Date.now();const paid=x.subscriptionEndsAt>Date.now();if(x.status==="blocked"){show("pay");$("trialMsg").textContent="الحساب موقوف، تواصل مع الإدارة.";return;}if(trial||paid||x.status==="active"&&!x.free&&!x.subscriptionEndsAt){show("app");load();if(trial){const days=Math.ceil((end-Date.now())/86400000);toast("متبقي من التجربة المجانية: "+days+" يوم");}return;}show("pay");$("trialMsg").textContent=x.trialEndsAt?"انتهت الفترة التجريبية المجانية. اختر خطة للاشتراك.":"اختر خطة اشتراك لتفعيل الحساب.";},fail));
+auth.onAuthStateChanged(async u=>{stop();me=u;if(!u){window.loadedFor=null;prods=[];sales=[];hasAccess=false;$("out").hidden=true;$("settingsBtn").hidden=true;$("plansBtn").hidden=true;return show("auth");}$("out").hidden=false;$("settingsBtn").hidden=true;$("plansBtn").hidden=true;ref=db.collection("users").doc(u.uid);try{const d=await ref.get();if(!d.exists){const now=Date.now();await ref.set({name:$("name").value.trim()||u.email,email:u.email,status:"active",free:true,createdAt:now,trialEndsAt:now+7*86400000});}}catch(e){return fail(e)}
+subs.push(ref.onSnapshot(d=>{const x=d.data()||{};clearTimeout(trialTimer);const end=Number(x.trialEndsAt||0);const subscriptionEnd=Number(x.subscriptionEndsAt||0);const trial=x.status==="active"&&x.free===true&&end>Date.now();const paid=x.status==="active"&&x.free!==true&&subscriptionEnd>Date.now();hasAccess=trial||paid;$("settingsBtn").hidden=!hasAccess;$("plansBtn").hidden=hasAccess;if(x.status==="blocked"){hasAccess=false;$("settingsBtn").hidden=true;$("plansBtn").hidden=false;show("pay");$("trialMsg").textContent="الحساب موقوف، تواصل مع الإدارة.";return;}if(hasAccess){show("app");load();const accessEnd=trial?end:subscriptionEnd;trialTimer=setTimeout(()=>{hasAccess=false;$("settingsBtn").hidden=true;$("plansBtn").hidden=false;show("pay");$("trialMsg").textContent=trial?"انتهت الفترة التجريبية المجانية. اختر خطة للاشتراك.":"انتهى الاشتراك. اختر خطة لتجديد التفعيل.";},Math.max(0,accessEnd-Date.now()+1000));if(trial){const days=Math.ceil((end-Date.now())/86400000);$("trialMsg").textContent="متبقي من التجربة المجانية: "+days+" يوم.";toast("متبقي من التجربة المجانية: "+days+" يوم");}return;}show("pay");$("trialMsg").textContent=x.trialEndsAt?"انتهت الفترة التجريبية المجانية. اختر خطة للاشتراك.":"اختر خطة اشتراك لتفعيل الحساب.";},fail));
 subs.push(db.doc("settings/main").onSnapshot(d=>{settings=d.data()||{};account=settings.account||"";$("acc").textContent=account?account+" — "+(settings.accountName||""):"لم يُضف رقم الحساب بعد";renderPlans();},fail));
 subs.push(db.doc("payments/"+u.uid).onSnapshot(d=>{if(d.exists)$("state").textContent=d.data().status==="rejected"?"رُفض التحويل، تحقق من رقم العملية وأعد الإرسال.":"طلبك قيد المراجعة من الإدارة.";},fail));});
 function renderPlans(){const p=settings.plans||{monthly:5000,quarterly:12000,yearly:45000};$("plans").innerHTML=[['monthly','شهري',1],['quarterly','3 أشهر',3],['yearly','سنوي',12]].map(([k,n,m])=>`<div class="row"><b>اشتراك ${n}</b><b>${money(p[k])}</b><button onclick="choosePlan('${k}',${m})">اختيار الخطة</button></div>`).join("");}
@@ -136,5 +136,5 @@ $("changeEmail").onclick = async () => {
   }
 };
 
-$("settingsBtn").onclick=()=>show("settings");$("plansBtn").onclick=()=>{show("pay");renderPlans()};document.querySelectorAll(".back").forEach(b=>b.onclick=()=>show("app"));$("saveSettings").onclick=()=>{const n=+$("defaultLow").value;if(n<0||!Number.isInteger(n))return toast("أدخل رقماً صحيحاً");db.doc("users/"+me.uid).update({defaultLow:n}).then(()=>toast("تم الحفظ"),fail)};
+$("settingsBtn").onclick=()=>show("settings");$("plansBtn").onclick=()=>{show("pay");renderPlans()};document.querySelectorAll(".back").forEach(b=>b.onclick=()=>show(hasAccess?"app":"pay"));$("saveSettings").onclick=()=>{const n=+$("defaultLow").value;if(n<0||!Number.isInteger(n))return toast("أدخل رقماً صحيحاً");db.doc("users/"+me.uid).update({defaultLow:n}).then(()=>toast("تم الحفظ"),fail)};
 </script></body></html>
