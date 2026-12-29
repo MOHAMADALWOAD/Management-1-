@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>نظام إدارة المبيعات</title></head><body>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1912"><meta name="description" content="نظام إدارة المبيعات والمخزون"><title>نظام إدارة المبيعات</title></head><body>
 <header><b>نظام إدارة المبيعات</b><span><button class="alt" id="settingsBtn" hidden>الإعدادات</button> <button class="alt" id="plansBtn" hidden>الاشتراكات</button> <button class="alt" id="out" hidden>خروج</button></span></header>
 <main>
 <section id="auth" class="box auth-card"><h2>حسابك</h2><input id="name" placeholder="اسم المتجر (للحساب الجديد)"><input id="email" type="email" placeholder="البريد الإلكتروني"><input id="pass" type="password" placeholder="كلمة المرور (6 أحرف على الأقل)"><button id="in">دخول</button> <button class="alt" id="up">فتح حساب جديد</button><p>كل حساب جديد يحصل على تجربة مجانية لمدة 7 أيام.</p></section>
@@ -36,7 +36,7 @@
 <button class="alt back">رجوع</button>
 </section>
 </main><div id="toast" hidden></div>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script><script src="common.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script><script src="common.js?v=3"></script>
 <script>
 $("out").onclick=()=>auth.signOut();let me,ref,prods=[],sales=[],account="",subs=[],settings={},trialTimer,hasAccess=false;
 const MAX_TIMEOUT = 2147483647; // الحد الأقصى الآمن لمؤقتات المتصفح
