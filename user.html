@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>إحصائيات السوبر ماركت</title></head><body>
+<header><b>إحصائيات السوبر ماركت</b><button class="alt" id="out" hidden>خروج</button></header>
+<main><section id="auth" class="box"><h2>حسابك</h2><input id="name" placeholder="اسم المتجر (للحساب الجديد)"><input id="email" type="email" placeholder="البريد الإلكتروني"><input id="pass" type="password" placeholder="كلمة المرور (6 أحرف على الأقل)"><button id="in">دخول</button> <button class="alt" id="up">فتح حساب جديد</button></section>
+<section id="pay" class="box" hidden><h2>تفعيل الحساب</h2><p>حوّل <b id="fee"></b> عبر تطبيق بنكك إلى:</p><h3 id="acc"></h3><button class="alt" id="copy">نسخ رقم الحساب</button>
+<input id="ref" inputmode="numeric" placeholder="رقم العملية من إشعار بنكك"><button id="send">إرسال للمراجعة</button><p id="state"></p></section>
+<section id="app" hidden><div class="stats" id="stats"></div>
+<div class="box"><h3>تسجيل بيع</h3><select id="sp"></select><input id="sq" type="number" min="1" placeholder="الكمية"><button id="sell">تسجيل البيع</button></div>
+<div class="box"><h3>إضافة منتج</h3><input id="pn" placeholder="اسم المنتج"><input id="pc" type="number" placeholder="سعر الشراء"><input id="pp" type="number" placeholder="سعر البيع"><input id="pq" type="number" placeholder="الكمية بالمخزن"><button id="add">إضافة المنتج</button></div>
+<div class="box"><h3>المخزون</h3><div id="list"></div></div><div class="box"><h3>الأكثر مبيعاً</h3><div id="top"></div></div></section></main><div id="toast" hidden></div>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><script src="common.js"></script>
+<script>
+$("out").onclick = () => auth.signOut();
+let me, ref, prods = [], sales = [], account = "", subs = [];
+const stop = () => { subs.forEach(f => f()); subs = []; };
+$("up").onclick = () => { if (!$("name").value.trim()) return toast("اكتب اسم المتجر"); auth.createUserWithEmailAndPassword($("email").value, $("pass").value).catch(fail); };
+$("in").onclick = () => auth.signInWithEmailAndPassword($("email").value, $("pass").value).catch(fail);
+auth.onAuthStateChanged(async u => {
+  stop(); me = u; $("out").hidden = !u; if (!u) return show("auth");
+  ref = db.collection("users").doc(u.uid);
+  try {
+    if (!(await ref.get()).exists) await ref.set({ name: $("name").value.trim() || u.email, email: u.email, status: "pending", free: false });
+  } catch (e) { return fail(e); }
+  let active;
+  subs.push(ref.onSnapshot(d => {
+    const s = d.data().status;
+    if (s === "active") { if (!active) { active = true; show("app"); load(); } return; }
+    if (active) return location.reload();
+    show("pay"); $("state").textContent = s === "blocked" ? "الحساب موقوف، تواصل مع الإدارة." : "";
+  }, fail));
+  subs.push(db.doc("settings/main").onSnapshot(d => { const c = d.data() || {}; account = c.account || ""; $("acc").textContent = account ? account + " — " + (c.accountName || "") : "لم يُضف رقم الحساب بعد"; $("fee").textContent = money(c.fee); window.fee = c.fee || 0; }, fail));
+  subs.push(db.doc("payments/" + u.uid).onSnapshot(d => { if (d.exists) $("state").textContent = d.data().status === "rejected" ? "رُفض التحويل، تأكد من رقم العملية وأعد الإرسال." : "طلبك قيد المراجعة."; }, fail));
+});
+$("copy").onclick = () => navigator.clipboard.writeText(account).then(() => toast("تم النسخ"), () => toast("انسخ الرقم يدوياً"));
+$("send").onclick = () => { const r = $("ref").value.trim(); if (!r) return toast("اكتب رقم العملية");
+  db.doc("payments/" + me.uid).set({ ref: r, amount: window.fee, email: me.email, status: "new" }).then(() => toast("تم الإرسال"), fail); };
+function load(){
+  subs.push(ref.collection("products").onSnapshot(q => { prods = q.docs.map(d => ({ id: d.id, ...d.data() })); draw(); }, fail));
+  subs.push(ref.collection("sales").onSnapshot(q => { sales = q.docs.map(d => d.data()); draw(); }, fail));
+}
+function draw(){
+  const today = new Date().toDateString(), td = sales.filter(s => new Date(s.at).toDateString() === today);
+  const sum = (a, k) => a.reduce((t, x) => t + x[k], 0);
+  $("stats").innerHTML = [["مبيعات اليوم", sum(td,"total")], ["ربح اليوم", sum(td,"profit")], ["كل المبيعات", sum(sales,"total")], ["كل الأرباح", sum(sales,"profit")]].map(([l,v]) => `<div>${l}<b>${money(v)}</b></div>`).join("");
+  const sel = $("sp").value;
+  $("sp").innerHTML = prods.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join(""); if (prods.some(p => p.id === sel)) $("sp").value = sel;
+  $("list").innerHTML = prods.map(p => `<div class="row"><span>${esc(p.name)}</span><span>${money(p.price)}</span><b>${p.qty <= 5 ? "⚠️ " : ""}${p.qty}</b></div>`).join("") || "أضف أول منتج من النموذج أعلاه.";
+  const t = {}; sales.forEach(s => t[s.name] = (t[s.name] || 0) + s.qty);
+  $("top").innerHTML = Object.entries(t).sort((a,b) => b[1]-a[1]).slice(0,5).map(([n,q]) => `<div class="row"><span>${esc(n)}</span><b>${q}</b></div>`).join("") || "لا توجد مبيعات بعد.";
+}
+$("add").onclick = () => { const p = { name: $("pn").value.trim(), cost: +$("pc").value, price: +$("pp").value, qty: +$("pq").value };
+  if (!p.name || p.price <= 0 || p.cost < 0 || p.qty < 0) return toast("أكمل بيانات المنتج");
+  ref.collection("products").add(p).catch(fail); ["pn","pc","pp","pq"].forEach(i => $(i).value = ""); };
+$("sell").onclick = () => { const p = prods.find(x => x.id === $("sp").value), q = +$("sq").value;
+  if (!p || q <= 0 || q > p.qty) return toast("تأكد من المنتج والكمية المتوفرة");
+  const b = db.batch();
+  b.update(ref.collection("products").doc(p.id), { qty: firebase.firestore.FieldValue.increment(-q) });
+  b.set(ref.collection("sales").doc(), { name: p.name, qty: q, total: q * p.price, profit: q * (p.price - p.cost), at: Date.now() });
+  b.commit().catch(fail); $("sq").value = ""; toast("تم تسجيل البيع"); };
+</script></body></html>

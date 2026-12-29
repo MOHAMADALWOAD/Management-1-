@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>لوحة الأدمن</title></head><body>
+<header><b>لوحة الأدمن</b><button class="alt" id="out" hidden>خروج</button></header>
+<main><section id="auth" class="box"><h2>دخول الأدمن</h2><input id="email" type="email" placeholder="البريد الإلكتروني"><input id="pass" type="password" placeholder="كلمة المرور (6 أحرف على الأقل)"><button id="in">دخول</button></section>
+<section id="app" hidden><div class="stats" id="stats"></div>
+<div class="box"><h3>حساب التحويل (بنكك)</h3><input id="acc" inputmode="numeric" placeholder="رقم الحساب"><input id="an" placeholder="اسم صاحب الحساب"><input id="fee" type="number" placeholder="رسوم فتح الحساب"><button id="save">حفظ</button></div>
+<div class="box"><h3>فتح حساب مجاني</h3><input id="nn" placeholder="اسم المتجر"><input id="ne" type="email" placeholder="البريد"><input id="np" placeholder="كلمة المرور"><button id="mk">فتح الحساب</button></div>
+<div class="box"><h3>طلبات الدفع</h3><div id="pays"></div></div><div class="box"><h3>الحسابات</h3><div id="users"></div></div></section></main><div id="toast" hidden></div>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><script src="common.js"></script>
+<script>
+$("out").onclick = () => auth.signOut();
+let users = [], pays = [], subs = [];
+$("in").onclick = () => auth.signInWithEmailAndPassword($("email").value, $("pass").value).catch(fail);
+auth.onAuthStateChanged(async u => {
+  subs.forEach(f => f()); subs = []; $("out").hidden = !u; if (!u) return show("auth");
+  try { if (!(await db.doc("admins/" + u.uid).get()).exists) throw 0; } catch { toast("هذا الحساب ليس أدمن"); return auth.signOut(); }
+  show("app");
+  db.doc("settings/main").get().then(d => { const c = d.data() || {}; $("acc").value = c.account || ""; $("an").value = c.accountName || ""; $("fee").value = c.fee || ""; }, fail);
+  subs.push(db.collection("users").onSnapshot(q => { users = q.docs.map(d => ({ id: d.id, ...d.data() })); draw(); }, fail));
+  subs.push(db.collection("payments").onSnapshot(q => { pays = q.docs.map(d => ({ id: d.id, ...d.data() })); draw(); }, fail));
+});
+$("save").onclick = () => db.doc("settings/main").set({ account: $("acc").value.trim(), accountName: $("an").value.trim(), fee: +$("fee").value }).then(() => toast("تم الحفظ"), fail);
+$("mk").onclick = async () => {
+  const name = $("nn").value.trim(); if (!name) return toast("اكتب اسم المتجر");
+  const second = firebase.apps.find(a => a.name === "second") || firebase.initializeApp(CONFIG, "second");
+  try {
+    await second.auth().setPersistence("none");
+    const c = await second.auth().createUserWithEmailAndPassword($("ne").value, $("np").value);
+    await db.doc("users/" + c.user.uid).set({ name, email: c.user.email, status: "active", free: true });
+    await second.auth().signOut(); toast("تم فتح الحساب المجاني");
+  } catch (e) { fail(e); }
+};
+function draw(){
+  const open = pays.filter(p => p.status === "new");
+  $("stats").innerHTML = [["كل الحسابات", users.length], ["النشطة", users.filter(x => x.status === "active").length], ["المجانية", users.filter(x => x.free).length], ["التحصيل", money(pays.filter(p => p.status === "ok").reduce((t,p) => t + p.amount, 0))]].map(([l,v]) => `<div>${l}<b>${v}</b></div>`).join("");
+  $("pays").innerHTML = open.map(p => `<div class="row"><span>${esc(p.email)}<br>عملية: <b>${esc(p.ref)}</b> — ${money(p.amount)}</span><span><button onclick="review('${p.id}',true)">قبول</button> <button class="alt" onclick="review('${p.id}',false)">رفض</button></span></div>`).join("") || "لا توجد طلبات جديدة.";
+  $("users").innerHTML = users.map(x => `<div class="row"><span>${esc(x.name)}<br><small>${esc(x.email)} — ${x.status === "active" ? (x.free ? "نشط مجاني" : "نشط") : x.status === "blocked" ? "موقوف" : "بانتظار الدفع"}</small></span><span>${x.status === "active" ? `<button class="alt" onclick="setUser('${x.id}','blocked')">إيقاف</button>` : `<button onclick="setUser('${x.id}','active',true)">تفعيل مجاني</button>`}</span></div>`).join("");
+}
+function review(id, ok){
+  if (ok && !confirm("هل تأكدت من وصول المبلغ في تطبيق بنكك؟")) return;
+  const b = db.batch();
+  b.update(db.doc("payments/" + id), { status: ok ? "ok" : "rejected" });
+  if (ok) b.update(db.doc("users/" + id), { status: "active", free: false });
+  b.commit().catch(fail);
+}
+function setUser(id, status, free){ db.doc("users/" + id).update(free ? { status, free } : { status }).catch(fail); }
+</script></body></html>
