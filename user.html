@@ -3,7 +3,7 @@
 <style id="startup-splash-style">
 #startupSplash{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:25px;background:radial-gradient(ellipse at center,#10291d 0%,#07130d 58%,#020604 100%);opacity:1;visibility:visible;transition:opacity .85s ease,visibility .85s ease;}
 #startupSplash.is-leaving{opacity:0;visibility:hidden;pointer-events:none;}
-#startupSplash .splash-orbit{width:min(66vw,300px);aspect-ratio:1;position:relative;display:grid;place-items:center;border-radius:50%;padding:7px;background:conic-gradient(from 0deg,#f8e5a0 0deg,#b98728 90deg,#fff0b3 180deg,#b98728 270deg,#f8e5a0 360deg);box-shadow:0 0 22px #d9b45a55,0 0 65px #d9b45a22;animation:splashSpin 3.2s linear infinite;}
+#startupSplash .splash-orbit{width:min(56vw,250px);aspect-ratio:1;position:relative;display:grid;place-items:center;border-radius:50%;padding:7px;background:conic-gradient(from 0deg,#f8e5a0 0deg,#b98728 90deg,#fff0b3 180deg,#b98728 270deg,#f8e5a0 360deg);box-shadow:0 0 22px #d9b45a55,0 0 65px #d9b45a22;animation:splashSpin 3.2s linear infinite;}
 #startupSplash .splash-orbit:before{content:"";position:absolute;inset:-8px;border:2px solid #d7b45e88;border-radius:50%;box-shadow:0 0 18px #d7b45e55;animation:splashPulse 1.8s ease-in-out infinite;}
 #startupSplash .splash-photo{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%;opacity:0;transform:scale(.88);animation:splashPhotoIn 1.25s cubic-bezier(.2,.75,.25,1) .12s forwards;}
 #startupSplash .splash-title{margin:0;color:#f5e4ad;font-family:Alexandria,Tahoma,sans-serif;font-size:clamp(18px,5vw,25px);font-weight:700;letter-spacing:.2px;text-shadow:0 2px 14px #d2a94c44;opacity:0;animation:splashTextIn .8s ease .65s forwards;}
@@ -13,6 +13,24 @@
 @keyframes splashPhotoIn{to{opacity:1;transform:scale(1)}}
 @keyframes splashTextIn{to{opacity:1}}
 @media(prefers-reduced-motion:reduce){#startupSplash .splash-orbit,#startupSplash .splash-orbit:before,#startupSplash .splash-photo,#startupSplash .splash-title,#startupSplash .splash-line{animation:none;opacity:1;transform:none}}
+</style>
+<style id="inventory-actions-style">
+.inventory-row{align-items:center}
+.inventory-product-info{display:flex;flex:1 1 130px;flex-direction:column;gap:3px;min-width:0}
+.inventory-product-info small{color:#9bb6a5}
+.inventory-actions{display:flex;gap:6px;flex:0 0 auto;align-items:center}
+.edit-product,.delete-product{margin:0;padding:7px 10px;border-radius:9px;color:#fff;font-size:.82rem}
+.edit-product{border:1px solid #b99739;background:#8a6b18}
+.delete-product{border:1px solid #a83c3c;background:#702626}
+.edit-product:disabled,.delete-product:disabled{opacity:.55;cursor:wait}
+#editProductDialog{width:min(92vw,440px);border:1px solid #41634d;border-radius:18px;padding:20px;background:#14291e;color:#edf8ef;box-shadow:0 20px 70px #0009}
+#editProductDialog::backdrop{background:#000a;backdrop-filter:blur(3px)}
+#editProductDialog h3{margin:0 0 12px}
+#editProductDialog label{display:block;margin:8px 0 3px;font-size:.9rem;color:#c8d9ce}
+#editProductDialog input{width:100%;margin:4px 0 8px;padding:10px;border:1px solid #45624f;border-radius:9px;background:#0b1d13;color:#fff;font:inherit}
+.edit-dialog-actions{display:flex;gap:8px;margin-top:12px}
+.edit-dialog-actions button{flex:1}
+#cancelProductEdit{background:#46564b}
 </style>
 </head><body>
 <div id="startupSplash" role="status" aria-label="جاري تشغيل نظام إدارة المبيعات">
@@ -44,6 +62,17 @@
 <div class="box manual-box" id="manualBox"><h3>تسجيل بيع يدوي</h3><div class="manual-fields"><label>المنتج<select id="sp"></select></label><label>الكمية<input id="sq" type="number" min="1" step="1" placeholder="1"></label><button id="sell">🛒 تسجيل البيع</button></div></div>
 <div class="box add-box" id="addBox"><h3>إضافة منتج</h3><div class="product-fields"><input id="pn" placeholder="اسم المنتج"><input id="pc" type="number" min="0" step="0.01" placeholder="سعر الشراء"><input id="pp" type="number" min="0" step="0.01" placeholder="سعر البيع"><input id="pq" type="number" min="0" step="1" placeholder="الكمية بالمخزن"><input id="pl" type="number" min="0" step="1" placeholder="حد التنبيه (مثلاً 5)"></div><button id="add">＋ إضافة المنتج</button></div>
 <div class="box alerts-box" id="alertsBox"><h3>تنبيهات المخزون</h3><div id="alerts"></div></div><div class="box inventory-box" id="inventoryBox"><h3>المخزون</h3><div id="list"></div></div><div class="box top-box" id="topBox"><h3>الأكثر مبيعاً</h3><div id="top"></div></div></section>
+<dialog id="editProductDialog" aria-labelledby="editProductTitle">
+  <form id="editProductForm">
+    <h3 id="editProductTitle">✏️ تعديل المنتج</h3>
+    <label for="editProductName">اسم المنتج</label><input id="editProductName" required maxlength="120">
+    <label for="editProductCost">سعر الشراء</label><input id="editProductCost" type="number" min="0" step="0.01" required>
+    <label for="editProductPrice">سعر البيع</label><input id="editProductPrice" type="number" min="0" step="0.01" required>
+    <label for="editProductQty">الكمية بالمخزن</label><input id="editProductQty" type="number" min="0" step="1" required>
+    <label for="editProductLow">حد التنبيه</label><input id="editProductLow" type="number" min="0" step="1" required>
+    <div class="edit-dialog-actions"><button type="submit" id="saveProductEdit">حفظ التعديلات</button><button type="button" id="cancelProductEdit">إلغاء</button></div>
+  </form>
+</dialog>
 <section id="settings" class="box settings-card" hidden>
 <h2>الإعدادات</h2>
 <div class="box">
@@ -252,8 +281,53 @@ function load(){
   // لا نحمل سجل المبيعات كاملاً مع كل فتح للتطبيق؛ نكتفي بآخر 200 عملية لتقليل القراءات والذاكرة.
   subs.push(ref.collection("sales").orderBy("at","desc").limit(200).onSnapshot(q=>{sales=q.docs.map(d=>d.data());draw();},fail));
 }
-function draw(){const today=new Date().toDateString(),td=sales.filter(s=>new Date(s.at).toDateString()===today),sum=(a,k)=>a.reduce((t,x)=>t+(Number(x[k])||0),0);$("stats").innerHTML=[["مبيعات اليوم · آخر 200 عملية محمّلة",sum(td,"total")],["ربح اليوم · آخر 200 عملية محمّلة",sum(td,"profit")],["إجمالي آخر 200 عملية",sum(sales,"total")],["ربح آخر 200 عملية",sum(sales,"profit")]].map(([l,v])=>`<div>${l}<b>${money(v)}</b></div>`).join("");const sel=$("sp").value;$("sp").innerHTML=prods.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join("");if(prods.some(p=>p.id===sel))$("sp").value=sel;const low=prods.filter(p=>p.qty<=Number(p.lowStock??settings.defaultLow??5));$("alerts").innerHTML=low.map(p=>`<div class="row warning">⚠️ ${esc(p.name)} — المتبقي ${p.qty}</div>`).join("")||"لا توجد أصناف قريبة من النفاد.";$("list").innerHTML=prods.map(p=>`<div class="row"><span>${esc(p.name)}</span><span>${money(p.price)}</span><b>${p.qty<=Number(p.lowStock??settings.defaultLow??5)?"⚠️ ":""}${p.qty}</b></div>`).join("")||"أضف أول منتج.";const t={};sales.forEach(s=>t[s.name]=(t[s.name]||0)+s.qty);$("top").innerHTML=Object.entries(t).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([n,q])=>`<div class="row"><span>${esc(n)}</span><b>${q}</b></div>`).join("")||"لا توجد مبيعات بعد.";}
+function draw(){const today=new Date().toDateString(),td=sales.filter(s=>new Date(s.at).toDateString()===today),sum=(a,k)=>a.reduce((t,x)=>t+(Number(x[k])||0),0);$("stats").innerHTML=[["مبيعات اليوم · آخر 200 عملية محمّلة",sum(td,"total")],["ربح اليوم · آخر 200 عملية محمّلة",sum(td,"profit")],["إجمالي آخر 200 عملية",sum(sales,"total")],["ربح آخر 200 عملية",sum(sales,"profit")]].map(([l,v])=>`<div>${l}<b>${money(v)}</b></div>`).join("");const sel=$("sp").value;$("sp").innerHTML=prods.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("");if(prods.some(p=>p.id===sel))$("sp").value=sel;const low=prods.filter(p=>p.qty<=Number(p.lowStock??settings.defaultLow??5));$("alerts").innerHTML=low.map(p=>`<div class="row warning">⚠️ ${esc(p.name)} — المتبقي ${p.qty}</div>`).join("")||"لا توجد أصناف قريبة من النفاد.";$("list").innerHTML=prods.map(p=>`<div class="row inventory-row"><span class="inventory-product-info"><strong>${esc(p.name)}</strong><small>سعر البيع: ${money(p.price)}</small></span><b>${p.qty<=Number(p.lowStock??settings.defaultLow??5)?"⚠️ ":""}${Number(p.qty)||0}</b><span class="inventory-actions"><button type="button" class="edit-product" data-edit-product="${esc(p.id)}" aria-label="تعديل ${esc(p.name)}">✏️ تعديل</button><button type="button" class="delete-product" data-delete-product="${esc(p.id)}" aria-label="حذف ${esc(p.name)}">🗑 حذف</button></span></div>`).join("")||"أضف أول منتج.";const t={};sales.forEach(s=>t[s.name]=(t[s.name]||0)+s.qty);$("top").innerHTML=Object.entries(t).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([n,q])=>`<div class="row"><span>${esc(n)}</span><b>${q}</b></div>`).join("")||"لا توجد مبيعات بعد.";}
 $("add").onclick=()=>{const p={name:$("pn").value.trim(),cost:+$("pc").value,price:+$("pp").value,qty:+$("pq").value,lowStock:$("pl").value===""?5:+$("pl").value};if(!p.name||p.price<0||p.cost<0||p.qty<0||!Number.isInteger(p.qty)||p.lowStock<0)return toast("أكمل بيانات المنتج بصورة صحيحة");ref.collection("products").add(p).then(()=>["pn","pc","pp","pq","pl"].forEach(i=>$(i).value="")).catch(fail)};
+let editingProductId=null;
+$("list").addEventListener("click",async event=>{
+  const editButton=event.target.closest("[data-edit-product]");
+  if(editButton){
+    const product=prods.find(p=>p.id===editButton.dataset.editProduct);
+    if(!product)return toast("لم يتم العثور على المنتج.");
+    editingProductId=product.id;
+    $("editProductName").value=product.name||"";
+    $("editProductCost").value=Number(product.cost)||0;
+    $("editProductPrice").value=Number(product.price)||0;
+    $("editProductQty").value=Number(product.qty)||0;
+    $("editProductLow").value=Number(product.lowStock??5);
+    $("editProductDialog").showModal();
+    return;
+  }
+  const button=event.target.closest("[data-delete-product]");
+  if(!button)return;
+  const id=button.dataset.deleteProduct;
+  const product=prods.find(p=>p.id===id);
+  if(!product)return toast("لم يتم العثور على المنتج.");
+  if(!confirm(`هل تريد حذف المنتج «${product.name}» من المخزون؟`))return;
+  button.disabled=true;
+  try{await ref.collection("products").doc(id).delete();toast("تم حذف المنتج من المخزون.");}
+  catch(e){button.disabled=false;fail(e);}
+});
+$("cancelProductEdit").onclick=()=>$("editProductDialog").close();
+$("editProductForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+  if(!editingProductId)return;
+  const updated={
+    name:$("editProductName").value.trim(),
+    cost:Number($("editProductCost").value),
+    price:Number($("editProductPrice").value),
+    qty:Number($("editProductQty").value),
+    lowStock:Number($("editProductLow").value)
+  };
+  if(!updated.name||![updated.cost,updated.price,updated.qty,updated.lowStock].every(Number.isFinite)||updated.cost<0||updated.price<0||updated.qty<0||updated.lowStock<0||!Number.isInteger(updated.qty)||!Number.isInteger(updated.lowStock))return toast("تحقق من بيانات المنتج؛ الكمية وحد التنبيه يجب أن يكونا أعداداً صحيحة.");
+  const saveButton=$("saveProductEdit");saveButton.disabled=true;
+  try{
+    await ref.collection("products").doc(editingProductId).update(updated);
+    $("editProductDialog").close();editingProductId=null;
+    toast("تم حفظ تعديلات المنتج بنجاح.");
+  }catch(e){fail(e);}
+  finally{saveButton.disabled=false;}
+});
 async function recordSale(items,source){
   if(!Array.isArray(items)||!items.length)throw new Error("لا توجد أصناف للبيع.");
   const merged={};items.forEach(it=>{merged[it.id]=(merged[it.id]||0)+Number(it.qty||0);});
@@ -274,6 +348,29 @@ async function recordSale(items,source){
     for(const x of docs){
       transaction.update(x.productRef,{qty:firebase.firestore.FieldValue.increment(-x.item.qty)});
       transaction.set(x.saleRef,{name:x.product.name||"منتج",productId:x.item.id,qty:x.item.qty,total:x.item.qty*(Number(x.product.price)||0),profit:x.item.qty*((Number(x.product.price)||0)-(Number(x.product.cost)||0)),at,source});
+    }
+  });
+}
+// قراءة الفاتورة لا تنشئ فاتورة أو سجل بيع في Firestore؛ تُخصم الكميات من المخزون فقط.
+async function deductReceiptStock(items){
+  if(!Array.isArray(items)||!items.length)throw new Error("لم يتم تحديد أصناف من الفاتورة.");
+  const merged={};
+  items.forEach(it=>{merged[it.id]=(merged[it.id]||0)+Number(it.qty||0);});
+  const normalized=Object.entries(merged).map(([id,qty])=>({id,qty}));
+  if(normalized.some(x=>!x.id||!Number.isInteger(x.qty)||x.qty<=0))throw new Error("تحقق من الأصناف والكميات.");
+  await db.runTransaction(async transaction=>{
+    const docs=[];
+    for(const item of normalized){
+      const productRef=ref.collection("products").doc(item.id);
+      const snap=await transaction.get(productRef);
+      if(!snap.exists)throw new Error("أحد المنتجات لم يعد موجوداً. حدّث الصفحة وحاول مجدداً.");
+      const product=snap.data()||{};
+      const stock=Number(product.qty)||0;
+      if(item.qty>stock)throw new Error("المخزون غير كافٍ للصنف: "+(product.name||"غير معروف")+". المتوفر: "+stock);
+      docs.push({item,productRef});
+    }
+    for(const x of docs){
+      transaction.update(x.productRef,{qty:firebase.firestore.FieldValue.increment(-x.item.qty)});
     }
   });
 }
@@ -329,7 +426,7 @@ $("scan").onclick=async()=>{
     $("scan").disabled=false;
   }
 };
-function renderOCR(rows){const html=rows.map((r,i)=>`<div class="ocrrow"><small>النص المقروء: ${esc(r.line)}</small><select id="oi${i}"><option value="">اختر الصنف الصحيح</option>${prods.map(p=>`<option value="${p.id}" ${p.id===r.id?"selected":""}>${esc(p.name)}</option>`).join("")}</select><input id="oq${i}" type="number" min="1" step="1" value="${r.qty||""}" placeholder="كمية البيع"></div>`).join("");$("ocrReview").innerHTML=html+`<button id="confirmOCR">اعتماد البيع وخصم المخزون</button>`;$("confirmOCR").onclick=async()=>{const items=rows.map((r,i)=>({id:$("oi"+i).value,qty:+$("oq"+i).value}));if(items.some(x=>!x.id||!Number.isInteger(x.qty)||x.qty<=0))return toast("حدد الصنف والكمية الصحيحة لكل سطر");const merged={};items.forEach(x=>merged[x.id]=(merged[x.id]||0)+x.qty);try{await recordSale(Object.entries(merged).map(([id,qty])=>({id,qty})),"receipt_ocr");$("ocrStatus").textContent="تم اعتماد الفاتورة وخصم جميع الكميات من المخزون.";$("ocrReview").innerHTML="";}catch(e){$("ocrStatus").textContent="لم يتم الخصم: "+e.message+". راجع الكميات أو استخدم الإدخال اليدوي."}}}
+function renderOCR(rows){const html=rows.map((r,i)=>`<div class="ocrrow"><small>النص المقروء: ${esc(r.line)}</small><select id="oi${i}"><option value="">اختر الصنف الصحيح</option>${prods.map(p=>`<option value="${p.id}" ${p.id===r.id?"selected":""}>${esc(p.name)}</option>`).join("")}</select><input id="oq${i}" type="number" min="1" step="1" value="${r.qty||""}" placeholder="كمية البيع"></div>`).join("");$("ocrReview").innerHTML=html+`<button id="confirmOCR">خصم الكميات من المخزون</button>`;$("confirmOCR").onclick=async()=>{const items=rows.map((r,i)=>({id:$("oi"+i).value,qty:+$("oq"+i).value}));if(items.some(x=>!x.id||!Number.isInteger(x.qty)||x.qty<=0))return toast("حدد الصنف والكمية الصحيحة لكل سطر");const merged={};items.forEach(x=>merged[x.id]=(merged[x.id]||0)+x.qty);try{await deductReceiptStock(Object.entries(merged).map(([id,qty])=>({id,qty})));$("ocrStatus").textContent="تمت قراءة الفاتورة وخصم الكميات من المخزون دون حفظ الفاتورة أو بياناتها.";$("ocrReview").innerHTML="";}catch(e){$("ocrStatus").textContent="لم يتم الخصم: "+e.message+". راجع الكميات أو استخدم الإدخال اليدوي."}}}
 
 // الخصوصية والأمان: تتطلب تغييرات بيانات الدخول إعادة تأكيد كلمة المرور الحالية.
 async function reauthenticateForAccountChange(password) {
