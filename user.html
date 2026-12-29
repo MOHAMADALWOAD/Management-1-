@@ -40,7 +40,32 @@
 <script>
 $("out").onclick=()=>auth.signOut();let me,ref,prods=[],sales=[],account="",subs=[],settings={},trialTimer;
 const stop=()=>{subs.forEach(f=>f());subs=[];};
-$("up").onclick=async()=>{if(!$("name").value.trim())return toast("اكتب اسم المتجر");try{await auth.createUserWithEmailAndPassword($("email").value,$("pass").value);}catch(e){fail(e)}};
+$("up").onclick=async()=>{
+  const name=$("name").value.trim(), email=$("email").value.trim();
+  const password=$("pass").value;
+  if(!name) return toast("اكتب اسم المتجر");
+  if(!email) return toast("اكتب البريد الإلكتروني");
+  if(password.length<6) return toast("كلمة المرور يجب ألا تقل عن 6 أحرف");
+  try {
+    const credential=await auth.createUserWithEmailAndPassword(email,password);
+    const now=Date.now();
+    await db.collection("users").doc(credential.user.uid).set({
+      name, email:credential.user.email, status:"active", free:true,
+      createdAt:now, trialEndsAt:now+7*24*60*60*1000
+    });
+    toast("تم إنشاء الحساب بنجاح. لديك 7 أيام مجانية.");
+  } catch(e) {
+    const messages={
+      "auth/email-already-in-use":"هذا البريد مسجل بالفعل. استخدم تسجيل الدخول.",
+      "auth/invalid-email":"صيغة البريد الإلكتروني غير صحيحة.",
+      "auth/weak-password":"كلمة المرور ضعيفة؛ استخدم 6 أحرف على الأقل.",
+      "auth/operation-not-allowed":"تسجيل البريد وكلمة المرور غير مفعّل في Firebase Authentication.",
+      "permission-denied":"تم إنشاء الحساب لكن Firestore رفض حفظ بياناته. راجع قواعد Firestore.",
+      "auth/network-request-failed":"تعذر الاتصال. تحقق من الإنترنت وحاول مجدداً."
+    };
+    toast(messages[e.code] || ("تعذر إنشاء الحساب: "+(e.message||e.code||"خطأ غير معروف")));
+  }
+};
 $("in").onclick=()=>auth.signInWithEmailAndPassword($("email").value,$("pass").value).catch(fail);
 auth.onAuthStateChanged(async u=>{stop();me=u;if(!u){window.loadedFor=null;prods=[];sales=[];return show("auth");}$("out").hidden=!u;ref=db.collection("users").doc(u.uid);try{const d=await ref.get();if(!d.exists){const now=Date.now();await ref.set({name:$("name").value.trim()||u.email,email:u.email,status:"active",free:true,createdAt:now,trialEndsAt:now+7*86400000});}}catch(e){return fail(e)}
 subs.push(ref.onSnapshot(d=>{const x=d.data()||{};const end=x.trialEndsAt||0;const trial=x.free&&end>Date.now();const paid=x.subscriptionEndsAt>Date.now();if(x.status==="blocked"){show("pay");$("trialMsg").textContent="الحساب موقوف، تواصل مع الإدارة.";return;}if(trial||paid||x.status==="active"&&!x.free&&!x.subscriptionEndsAt){show("app");load();if(trial){const days=Math.ceil((end-Date.now())/86400000);toast("متبقي من التجربة المجانية: "+days+" يوم");}return;}show("pay");$("trialMsg").textContent=x.trialEndsAt?"انتهت الفترة التجريبية المجانية. اختر خطة للاشتراك.":"اختر خطة اشتراك لتفعيل الحساب.";},fail));
@@ -110,5 +135,6 @@ $("changeEmail").onclick = async () => {
     $("securityStatus").textContent = "تعذر تغيير البريد: " + (messages[e.code] || e.message);
   }
 };
-\n$("settingsBtn").onclick=()=>show("settings");$("plansBtn").onclick=()=>{show("pay");renderPlans()};document.querySelectorAll(".back").forEach(b=>b.onclick=()=>show("app"));$("saveSettings").onclick=()=>{const n=+$("defaultLow").value;if(n<0||!Number.isInteger(n))return toast("أدخل رقماً صحيحاً");db.doc("users/"+me.uid).update({defaultLow:n}).then(()=>toast("تم الحفظ"),fail)};
+
+$("settingsBtn").onclick=()=>show("settings");$("plansBtn").onclick=()=>{show("pay");renderPlans()};document.querySelectorAll(".back").forEach(b=>b.onclick=()=>show("app"));$("saveSettings").onclick=()=>{const n=+$("defaultLow").value;if(n<0||!Number.isInteger(n))return toast("أدخل رقماً صحيحاً");db.doc("users/"+me.uid).update({defaultLow:n}).then(()=>toast("تم الحفظ"),fail)};
 </script></body></html>
