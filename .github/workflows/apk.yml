@@ -12,6 +12,8 @@ jobs:
         run: |
           mkdir -p app/src/main/java/sd/supermarket/stats
           echo 'android.useAndroidX=true' > gradle.properties
+          mkdir -p app/src/main/res/drawable
+          curl -fL -o app/src/main/res/drawable/icon.png https://raw.githubusercontent.com/MOHAMADALWOAD/Management-1-/main/icon.png
           cat > settings.gradle <<'END'
           pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
           dependencyResolutionManagement { repositories { google(); mavenCentral() } }
@@ -29,7 +31,7 @@ jobs:
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
             <uses-permission android:name="android.permission.INTERNET"/>
             <queries><package android:name="com.mode.bok.ui"/></queries>
-            <application android:label="إحصائيات السوبر ماركت" android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+            <application android:label="إدارة" android:icon="@drawable/icon" android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
               <activity android:name=".MainActivity" android:exported="true" android:configChanges="orientation|screenSize|keyboardHidden">
                 <intent-filter>
                   <action android:name="android.intent.action.MAIN"/>
