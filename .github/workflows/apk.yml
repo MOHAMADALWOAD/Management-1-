@@ -1,4 +1,4 @@
-name: Build APK
+name: Build AP
 on: workflow_dispatch
 jobs:
   apk:
@@ -24,7 +24,13 @@ jobs:
           android {
             namespace 'sd.supermarket.stats'
             compileSdk 34
-            defaultConfig { applicationId 'sd.supermarket.stats'; minSdk 24; targetSdk 34; versionCode 1; versionName '1.0' }
+            defaultConfig { applicationId 'sd.supermarket.stats'; minSdk 24; targetSdk 34; versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()); versionName '1.0' }
+            signingConfigs { release {
+              storeFile rootProject.file('release.p12'); storeType 'pkcs12'; keyAlias 'idara'
+              storePassword System.getenv('KEYSTORE_PASSWORD'); keyPassword System.getenv('KEYSTORE_PASSWORD')
+            } }
+            buildTypes { release { signingConfig signingConfigs.release } }
+            lint { checkReleaseBuilds false }
           }
           END
           cat > app/src/main/AndroidManifest.xml <<'END'
@@ -72,8 +78,14 @@ jobs:
             @Override public void onBackPressed() { if (web.canGoBack()) web.goBack(); else super.onBackPressed(); }
           }
           END
-      - run: gradle assembleDebug
+      - name: Build signed APK
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > release.p12
+          gradle assembleRelease
       - uses: actions/upload-artifact@v4
         with:
           name: supermarket-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: app/build/outputs/apk/release/app-release.apk
